@@ -65,6 +65,88 @@
       </div>
     </section>
 
+    <!-- Optional BYOK VLM Endpoint Collapsible Drawer (Zero-Key Default · RAM-Only) -->
+    <details id="byokDrawer" class="byok-drawer" aria-label="Optional BYOK VLM Endpoint Configuration">
+      <summary class="byok-summary">
+        <div class="byok-summary-left">
+          <span class="byok-chevron" aria-hidden="true">▸</span>
+          <span class="byok-title">BYOK VLM Endpoint <span class="byok-subtitle-inline">(Qwen2.5-VL / OpenAI-Compatible)</span></span>
+          <span id="byokModePill" class="pill pill-emerald byok-mode-pill">Zero-Key Mode · Active</span>
+        </div>
+        <div class="byok-summary-right">
+          <span class="byok-ram-badge">RAM-Only · Zero Secret Persistence</span>
+          <span class="byok-expand-hint">Optional Live VLM</span>
+        </div>
+      </summary>
+
+      <div class="byok-body">
+        <div class="byok-intro-row">
+          <p class="byok-intro">
+            Judges run in <strong>instant deterministic Zero-Key mode</strong> by default. Optionally paste an ephemeral OpenAI-compatible VLM endpoint to send the clean active Canvas PNG and parse real normalized <code>[0..1000]</code> BBox predictions into the exact same Hit@1 / IoU / OGAV verifier.
+          </p>
+          <div class="byok-presets-row" role="group" aria-label="Quick VLM Endpoint Templates">
+            <span class="byok-presets-label">Templates:</span>
+            <button type="button" class="prompt-chip byok-template-btn" data-template="qwen-dashscope">Qwen2.5-VL · DashScope</button>
+            <button type="button" class="prompt-chip byok-template-btn" data-template="qwen-openrouter">Qwen2.5-VL · OpenRouter</button>
+            <button type="button" class="prompt-chip byok-template-btn" data-template="openai-gpt4o">OpenAI · GPT-4o</button>
+            <button type="button" class="prompt-chip byok-template-btn" data-template="local-vllm">Local · vLLM / Ollama</button>
+          </div>
+        </div>
+
+        <div class="byok-grid">
+          <div class="byok-field">
+            <label for="byokEndpointInput" class="byok-label">OpenAI-Compatible Chat Completions Endpoint</label>
+            <input
+              id="byokEndpointInput"
+              class="text-input"
+              type="url"
+              placeholder="https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions"
+              autocomplete="off"
+              spellcheck="false"
+            />
+          </div>
+          <div class="byok-field">
+            <label for="byokModelInput" class="byok-label">Vision Model ID</label>
+            <input
+              id="byokModelInput"
+              class="text-input"
+              type="text"
+              placeholder="qwen2.5-vl-72b-instruct"
+              autocomplete="off"
+              spellcheck="false"
+            />
+          </div>
+          <div class="byok-field">
+            <label for="byokApiKeyInput" class="byok-label">API Key <span class="byok-label-hint">(RAM only · optional for localhost)</span></label>
+            <div class="byok-key-wrap">
+              <input
+                id="byokApiKeyInput"
+                class="text-input"
+                type="password"
+                placeholder="sk-... (never saved to storage)"
+                autocomplete="off"
+                spellcheck="false"
+                data-lpignore="true"
+                data-1p-ignore="true"
+              />
+              <button id="byokToggleKeyBtn" class="btn btn-ghost byok-eye-btn" type="button" aria-label="Toggle API key visibility">Show</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="byok-actions">
+          <div class="byok-action-buttons">
+            <button id="byokActivateBtn" class="btn btn-violet" type="button">Enable Live BYOK VLM</button>
+            <button id="byokProbeBtn" class="btn btn-secondary" type="button">Send Canvas PNG &amp; Ground</button>
+            <button id="byokClearBtn" class="btn btn-ghost" type="button">Clear Key · Zero-Key Mode</button>
+          </div>
+          <div id="byokStatusText" class="byok-status status-zero-key" role="status" aria-live="polite">
+            Zero-Key deterministic engine active · No network calls · Zero secrets persisted (RAM only).
+          </div>
+        </div>
+      </div>
+    </details>
+
     <!-- Main Workbench Grid -->
     <main class="workbench">
       <!-- Left: Visual Grounding Canvas & Controls -->

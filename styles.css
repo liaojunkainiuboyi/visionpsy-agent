@@ -288,6 +288,242 @@ pre {
 .accent-violet { color: var(--accent-violet); }
 .accent-amber { color: var(--accent-amber); }
 
+/* Optional BYOK VLM Endpoint Collapsible Drawer */
+.byok-drawer {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.byok-drawer.is-live {
+  border-color: rgba(167, 139, 250, 0.55);
+  box-shadow: 0 0 0 1px rgba(167, 139, 250, 0.16), var(--shadow-card);
+}
+
+.byok-drawer.is-busy {
+  border-color: rgba(251, 191, 36, 0.55);
+}
+
+.byok-summary {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 16px;
+  cursor: pointer;
+  background: rgba(15, 23, 42, 0.72);
+  user-select: none;
+  transition: background-color 0.15s ease;
+}
+
+.byok-summary::-webkit-details-marker {
+  display: none;
+}
+
+.byok-summary:hover {
+  background: rgba(20, 31, 56, 0.85);
+}
+
+.byok-summary-left,
+.byok-summary-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.byok-chevron {
+  display: inline-block;
+  font-size: 0.85rem;
+  color: var(--accent-cyan);
+  transition: transform 0.18s ease;
+}
+
+.byok-drawer[open] .byok-chevron {
+  transform: rotate(90deg);
+}
+
+.byok-title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.byok-subtitle-inline {
+  font-weight: 500;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+
+.byok-ram-badge {
+  font-family: var(--font-mono);
+  font-size: 0.71rem;
+  color: var(--text-secondary);
+  background: rgba(30, 41, 59, 0.75);
+  border: 1px solid var(--border-strong);
+  padding: 2px 9px;
+  border-radius: 999px;
+}
+
+.byok-expand-hint {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--accent-cyan);
+}
+
+.pill-violet {
+  color: #ddd6fe;
+  background: rgba(109, 40, 217, 0.3);
+  border-color: rgba(167, 139, 250, 0.45);
+}
+
+.pill-amber {
+  color: #fde68a;
+  background: rgba(180, 83, 9, 0.3);
+  border-color: rgba(251, 191, 36, 0.45);
+}
+
+.pill-rose {
+  color: #fda4af;
+  background: rgba(159, 18, 57, 0.32);
+  border-color: rgba(251, 113, 133, 0.45);
+}
+
+.byok-body {
+  padding: 14px 16px 16px;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: rgba(8, 13, 26, 0.55);
+}
+
+.byok-intro-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.byok-intro {
+  margin: 0;
+  font-size: 0.81rem;
+  color: var(--text-muted);
+  max-width: 740px;
+}
+
+.byok-intro strong {
+  color: var(--text-primary);
+}
+
+.byok-presets-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.byok-presets-label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.byok-grid {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr 1.15fr;
+  gap: 10px;
+}
+
+.byok-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.byok-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-secondary);
+}
+
+.byok-label-hint {
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.byok-key-wrap {
+  display: flex;
+  gap: 6px;
+}
+
+.byok-key-wrap .text-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.byok-eye-btn {
+  padding: 6px 10px;
+  font-size: 0.75rem;
+}
+
+.byok-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.byok-action-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.byok-status {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  padding: 6px 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-input);
+  color: var(--text-secondary);
+}
+
+.byok-status.status-zero-key {
+  border-color: rgba(52, 211, 153, 0.35);
+  color: #6ee7b7;
+}
+
+.byok-status.status-live {
+  border-color: rgba(167, 139, 250, 0.45);
+  color: #ddd6fe;
+}
+
+.byok-status.status-busy {
+  border-color: rgba(251, 191, 36, 0.45);
+  color: #fde68a;
+}
+
+.byok-status.status-error {
+  border-color: rgba(251, 113, 133, 0.5);
+  color: #fda4af;
+  background: rgba(136, 19, 55, 0.22);
+}
+
 /* Workbench Grid */
 .workbench {
   display: grid;
@@ -785,6 +1021,9 @@ pre {
   }
   .metrics-strip {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .byok-grid {
+    grid-template-columns: 1fr;
   }
 }
 

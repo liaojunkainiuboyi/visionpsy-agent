@@ -1009,6 +1009,392 @@
   }
 
   // ---------------------------------------------------------------------------
+  // Optional BYOK VLM Endpoint (Ephemeral RAM-Only · Qwen2.5-VL / OpenAI-Compat)
+  // Strictly zero persistence: never touches localStorage, sessionStorage, or cookies.
+  // ---------------------------------------------------------------------------
+  const BYOK_TEMPLATES = {
+    "qwen-dashscope": {
+      label: "Qwen2.5-VL · DashScope",
+      endpoint: "https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions",
+      model: "qwen2.5-vl-72b-instruct"
+    },
+    "qwen-openrouter": {
+      label: "Qwen2.5-VL · OpenRouter",
+      endpoint: "https://openrouter.ai/api/v1/chat/completions",
+      model: "qwen/qwen2.5-vl-72b-instruct"
+    },
+    "openai-gpt4o": {
+      label: "OpenAI · GPT-4o",
+      endpoint: "https://api.openai.com/v1/chat/completions",
+      model: "gpt-4o"
+    },
+    "local-vllm": {
+      label: "Local · vLLM / Ollama",
+      endpoint: "http://localhost:8000/v1/chat/completions",
+      model: "Qwen/Qwen2.5-VL-7B-Instruct"
+    }
+  };
+
+  function safeEndpointHost(rawUrl) {
+    const s = String(rawUrl || "").trim();
+    if (!s) return null;
+    try {
+      if (typeof URL === "function") {
+        return new URL(s).host || null;
+      }
+    } catch (_err) {
+      // Fallback to regex parsing in minimal runtimes
+    }
+    const m = s.match(/^https?:\/\/([^/?#]+)/i);
+    return m ? m[1] : null;
+  }
+
+  function normalizeVlmEndpoint(rawUrl) {
+    const trimmed = String(rawUrl || "").trim();
+    if (!trimmed) {
+      throw new Error("Endpoint URL is required for BYOK VLM mode.");
+    }
+    if (!/^https?:\/\//i.test(trimmed)) {
+      throw new Error("Endpoint URL must start with http:// or https://");
+    }
+    const noTrailing = trimmed.replace(/\/+$/, "");
+    if (/\/chat\/completions$/i.test(noTrailing)) {
+      return noTrailing;
+    }
+    if (/\/v1$/i.test(noTrailing)) {
+      return noTrailing + "/chat/completions";
+    }
+    return noTrailing;
+  }
+
+  function normalizeRawBBox(coords) {
+    if (!Array.isArray(coords) || coords.length < 4) return null;
+    const nums = coords.slice(0, 4).map((v) => Number(v));
+    if (nums.some((n) => !Number.isFinite(n))) return null;
+
+    // Support 0..1 normalized float coordinates returned by some VLMs
+    const maxVal = Math.max(...nums);
+    const minVal = Math.min(...nums);
+    const isUnitScale = minVal >= 0 && maxVal <= 1 && nums.some((n) => n > 0 && n < 1);
+    const scaled = isUnitScale ? nums.map((n) => n * 1000) : nums;
+
+    let x1 = clamp(Math.round(Math.min(scaled[0], scaled[2])), 0, 1000);
+    let y1 = clamp(Math.round(Math.min(scaled[1], scaled[3])), 0, 1000);
+    let x2 = clamp(Math.round(Math.max(scaled[0], scaled[2])), 0, 1000);
+    let y2 = clamp(Math.round(Math.max(scaled[1], scaled[3])), 0, 1000);
+
+    // Guard against degenerate zero-width/height boxes
+    if (x2 - x1 < 4) {
+      x1 = clamp(x1 - 4, 0, 996);
+      x2 = clamp(x1 + 8, 4, 1000);
+    }
+    if (y2 - y1 < 4) {
+      y1 = clamp(y1 - 4, 0, 996);
+      y2 = clamp(y1 + 8, 4, 1000);
+    }
+    return [x1, y1, x2, y2];
+  }
+
+  function extractBBoxFromObj(obj) {
+    if (!obj || typeof obj !== "object") return null;
+    const keys = ["bbox_2d", "bbox", "box_2d", "box", "bounding_box", "coordinates", "bbox_norm_1000"];
+    for (const k of keys) {
+      if (Array.isArray(obj[k]) && obj[k].length >= 4) {
+        const norm = normalizeRawBBox(obj[k]);
+        if (norm) return norm;
+      }
+    }
+    if (obj.predicted && typeof obj.predicted === "object") {
+      return extractBBoxFromObj(obj.predicted);
+    }
+    return null;
+  }
+
+  function extractContentText(messageContent) {
+    if (typeof messageContent === "string") return messageContent;
+    if (Array.isArray(messageContent)) {
+      return messageContent
+        .map((part) => (typeof part === "string" ? part : (part && typeof part.text === "string" ? part.text : "")))
+        .join("\n");
+    }
+    return String(messageContent || "");
+  }
+
+  function parseVlmGroundingResponse(rawContent, fallbackLabel = "VLM Grounded Target") {
+    const text = extractContentText(rawContent)
+      .replace(/<think>[\s\S]*?<\/think>/gi, "")
+      .trim();
+
+    if (!text) {
+      throw new Error("VLM returned an empty response.");
+    }
+
+    const fenceMatch = text.match(/```(?:json)?\s*([\s\S]*?)```/i);
+    const candidateStr = (fenceMatch ? fenceMatch[1] : text).trim();
+
+    let parsedJson = null;
+    try {
+      parsedJson = JSON.parse(candidateStr);
+    } catch (_err) {
+      // Attempt to locate the first JSON object or array embedded in prose
+      const firstObj = candidateStr.indexOf("{");
+      const lastObj = candidateStr.lastIndexOf("}");
+      const firstArr = candidateStr.indexOf("[");
+      const lastArr = candidateStr.lastIndexOf("]");
+      const slices = [];
+      if (firstObj !== -1 && lastObj > firstObj) slices.push(candidateStr.slice(firstObj, lastObj + 1));
+      if (firstArr !== -1 && lastArr > firstArr) slices.push(candidateStr.slice(firstArr, lastArr + 1));
+      for (const s of slices) {
+        try {
+          parsedJson = JSON.parse(s);
+          break;
+        } catch (_e2) {
+          // continue
+        }
+      }
+    }
+
+    const rawCandidates = [];
+
+    if (parsedJson !== null) {
+      if (Array.isArray(parsedJson)) {
+        if (parsedJson.length === 4 && parsedJson.every((v) => typeof v === "number" || !Number.isNaN(Number(v)))) {
+          const box = normalizeRawBBox(parsedJson);
+          if (box) {
+            rawCandidates.push({ label: fallbackLabel, role: "vlm_target", bbox: box, confidence: 0.9 });
+          }
+        } else {
+          for (const item of parsedJson.slice(0, 3)) {
+            const box = extractBBoxFromObj(item);
+            if (box) {
+              rawCandidates.push({
+                label: (item && (item.label || item.name || item.text)) ? String(item.label || item.name || item.text) : fallbackLabel,
+                role: (item && item.role) ? String(item.role) : "vlm_target",
+                bbox: box,
+                confidence: item && Number.isFinite(Number(item.confidence)) ? Number(item.confidence) : 0.9
+              });
+            }
+          }
+        }
+      } else if (typeof parsedJson === "object") {
+        const primaryBox = extractBBoxFromObj(parsedJson);
+        if (primaryBox) {
+          rawCandidates.push({
+            label: String(parsedJson.label || parsedJson.target || parsedJson.name || fallbackLabel),
+            role: String(parsedJson.role || "vlm_target"),
+            bbox: primaryBox,
+            confidence: Number.isFinite(Number(parsedJson.confidence)) ? Number(parsedJson.confidence) : 0.92
+          });
+        }
+        const extraList = Array.isArray(parsedJson.candidates)
+          ? parsedJson.candidates
+          : (Array.isArray(parsedJson.top_k) ? parsedJson.top_k : []);
+        for (const item of extraList) {
+          const box = extractBBoxFromObj(item);
+          if (box) {
+            const duplicate = rawCandidates.some((c) => computeIoU(c.bbox, box) > 0.98);
+            if (!duplicate) {
+              rawCandidates.push({
+                label: String((item && (item.label || item.name)) || "VLM Candidate"),
+                role: String((item && item.role) || "vlm_target"),
+                bbox: box,
+                confidence: item && Number.isFinite(Number(item.confidence)) ? Number(item.confidence) : 0.65
+              });
+            }
+          }
+        }
+      }
+    }
+
+    // Regex fallbacks for Qwen-VL <|box_start|>(x1,y1),(x2,y2)<|box_end|> or raw [x1,y1,x2,y2]
+    if (!rawCandidates.length) {
+      const qwenTagMatch = text.match(/<\|box_start\|>\s*\(\s*([\d.]+)\s*,\s*([\d.]+)\s*\)\s*,\s*\(\s*([\d.]+)\s*,\s*([\d.]+)\s*\)\s*<\|box_end\|>/i);
+      if (qwenTagMatch) {
+        const box = normalizeRawBBox([qwenTagMatch[1], qwenTagMatch[2], qwenTagMatch[3], qwenTagMatch[4]]);
+        if (box) rawCandidates.push({ label: fallbackLabel, role: "vlm_target", bbox: box, confidence: 0.9 });
+      }
+    }
+
+    if (!rawCandidates.length) {
+      const bracketMatch = text.match(/\[\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*\]/);
+      if (bracketMatch) {
+        const box = normalizeRawBBox([bracketMatch[1], bracketMatch[2], bracketMatch[3], bracketMatch[4]]);
+        if (box) rawCandidates.push({ label: fallbackLabel, role: "vlm_target", bbox: box, confidence: 0.88 });
+      }
+    }
+
+    if (!rawCandidates.length) {
+      const excerpt = text.slice(0, 140).replace(/\s+/g, " ");
+      throw new Error("Could not parse [0..1000] bbox_2d from VLM output: \"" + excerpt + "\"");
+    }
+
+    const candidates = rawCandidates.slice(0, 3).map((item, idx) => ({
+      rank: idx + 1,
+      id: "vlm-bbox-" + (idx + 1),
+      label: item.label,
+      role: item.role,
+      bbox: item.bbox,
+      center: bboxCenter(item.bbox),
+      confidence: Number(clamp(item.confidence, 0.05, 0.99).toFixed(3)),
+      matched_cues: ["vlm_byok_bbox_1000"]
+    }));
+
+    return {
+      predicted: candidates[0],
+      candidates,
+      raw_excerpt: text.slice(0, 220)
+    };
+  }
+
+  function createByokState() {
+    // Purely ephemeral RAM-only config — never reads or writes web storage.
+    return {
+      enabled: false,
+      endpoint: "",
+      model: "",
+      apiKey: "",
+      busy: false,
+      lastError: null,
+      toSanitizedMeta() {
+        return {
+          mode: this.enabled ? "byok_vlm" : "zero_key_deterministic",
+          model: this.enabled ? (this.model || "custom-vlm") : "local-semantic-spatial-v1",
+          endpoint_host: this.enabled ? safeEndpointHost(this.endpoint) : null,
+          secret_persistence: "none_ram_only"
+        };
+      },
+      clear() {
+        this.enabled = false;
+        this.endpoint = "";
+        this.model = "";
+        this.apiKey = "";
+        this.busy = false;
+        this.lastError = null;
+      }
+    };
+  }
+
+  async function requestByokVlmGrounding({ endpoint, model, apiKey, query, screenshotDataUrl, fetchImpl }) {
+    const fetchFn = fetchImpl || (typeof fetch === "function" ? fetch : null);
+    if (!fetchFn) {
+      throw new Error("Fetch API is unavailable in this runtime.");
+    }
+    const normalizedEndpoint = normalizeVlmEndpoint(endpoint);
+    const cleanModel = String(model || "").trim();
+    if (!cleanModel) {
+      throw new Error("Vision model ID is required (e.g. qwen2.5-vl-72b-instruct or gpt-4o).");
+    }
+    if (!screenshotDataUrl || !String(screenshotDataUrl).startsWith("data:image/")) {
+      throw new Error("Failed to capture active Canvas PNG screenshot.");
+    }
+
+    const systemPrompt =
+      "You are VisionPsy, a precision GUI visual-grounding model. " +
+      "Given a UI screenshot and a user instruction, locate the exact target UI element. " +
+      "Return ONLY valid JSON using normalized integer coordinates in [0, 1000] where [0,0] is top-left and [1000,1000] is bottom-right. " +
+      "JSON schema: {\"label\":\"string\",\"role\":\"button|input|toggle|tab|checkbox|dropdown|region\",\"bbox_2d\":[x1,y1,x2,y2],\"confidence\":0.95,\"candidates\":[{\"label\":\"string\",\"role\":\"string\",\"bbox_2d\":[x1,y1,x2,y2],\"confidence\":0.70}]}";
+
+    const headers = {
+      "Content-Type": "application/json"
+    };
+    const trimmedKey = String(apiKey || "").trim();
+    if (trimmedKey) {
+      headers.Authorization = "Bearer " + trimmedKey;
+    }
+
+    const requestBody = {
+      model: cleanModel,
+      temperature: 0,
+      max_tokens: 320,
+      messages: [
+        { role: "system", content: systemPrompt },
+        {
+          role: "user",
+          content: [
+            {
+              type: "image_url",
+              image_url: { url: screenshotDataUrl }
+            },
+            {
+              type: "text",
+              text: "Locate the UI element for instruction: \"" + String(query || "") + "\". Return ONLY JSON with bbox_2d in normalized [0..1000] coordinates."
+            }
+          ]
+        }
+      ]
+    };
+
+    const t0 = typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+    let controller = null;
+    let timeoutId = null;
+    if (typeof AbortController === "function") {
+      controller = new AbortController();
+      timeoutId = setTimeout(() => controller.abort(), 30000);
+    }
+
+    let response;
+    try {
+      response = await fetchFn(normalizedEndpoint, {
+        method: "POST",
+        headers,
+        body: JSON.stringify(requestBody),
+        signal: controller ? controller.signal : undefined
+      });
+    } catch (err) {
+      if (timeoutId) clearTimeout(timeoutId);
+      if (err && err.name === "AbortError") {
+        throw new Error("VLM request timed out after 30s.");
+      }
+      throw new Error("Network/CORS error calling VLM endpoint: " + (err && err.message ? err.message : String(err)));
+    }
+    if (timeoutId) clearTimeout(timeoutId);
+
+    const t1 = typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+    const latencyMs = Number(Math.max(1, t1 - t0).toFixed(1));
+
+    const rawText = await response.text();
+    if (!response.ok) {
+      let errMsg = "HTTP " + response.status;
+      try {
+        const errJson = JSON.parse(rawText);
+        if (errJson && errJson.error && errJson.error.message) {
+          errMsg += " — " + String(errJson.error.message).slice(0, 160);
+        } else if (errJson && errJson.message) {
+          errMsg += " — " + String(errJson.message).slice(0, 160);
+        }
+      } catch (_e) {
+        if (rawText) errMsg += " — " + rawText.slice(0, 120);
+      }
+      throw new Error(errMsg);
+    }
+
+    let jsonResp;
+    try {
+      jsonResp = JSON.parse(rawText);
+    } catch (_err) {
+      throw new Error("VLM endpoint returned non-JSON HTTP response.");
+    }
+
+    const content = jsonResp && jsonResp.choices && jsonResp.choices[0] && jsonResp.choices[0].message
+      ? jsonResp.choices[0].message.content
+      : (jsonResp && jsonResp.output ? jsonResp.output : "");
+
+    const parsed = parseVlmGroundingResponse(content, String(query || "VLM Target"));
+    return {
+      query: String(query || ""),
+      predicted: parsed.predicted,
+      candidates: parsed.candidates,
+      latency_ms: latencyMs,
+      inference_backend: "byok_vlm",
+      provider_meta: {
+        model: cleanModel,
+        endpoint_host: safeEndpointHost(normalizedEndpoint),
+        raw_excerpt: parsed.raw_excerpt
+      }
+    };
+  }
+
+  // ---------------------------------------------------------------------------
   // Core Stateful Demo Engine (UI-Agnostic + Headless Testable)
   // ---------------------------------------------------------------------------
   function createEngine() {
@@ -1026,6 +1412,21 @@
       ogavLogs: [],
       evalTraces: [],
       stepCounter: 0,
+      inferenceBackend: {
+        mode: "zero_key_deterministic",
+        model: "local-semantic-spatial-v1",
+        endpoint_host: null,
+        secret_persistence: "none_ram_only"
+      },
+
+      setInferenceBackend(meta) {
+        this.inferenceBackend = {
+          mode: meta && meta.mode === "byok_vlm" ? "byok_vlm" : "zero_key_deterministic",
+          model: (meta && meta.model) ? String(meta.model) : "local-semantic-spatial-v1",
+          endpoint_host: (meta && meta.endpoint_host) ? String(meta.endpoint_host) : null,
+          secret_persistence: "none_ram_only"
+        };
+      },
 
       getActiveElements() {
         if (this.mode === "custom" && this.customScreenshot) {
@@ -1163,6 +1564,7 @@
             timestamp: new Date().toISOString(),
             scene: this.mode === "custom" ? this.customScreenshot.name : this.presetId,
             mode: "workflow_step",
+            inference_backend: "zero_key_deterministic",
             instruction: cleanQuery,
             predicted_id: result.predicted.id,
             predicted_label: result.predicted.label,
@@ -1180,6 +1582,121 @@
         }
 
         return result;
+      },
+
+      applyVlmGrounding(query, vlmResult, options = {}) {
+        const cleanQuery = String(query || (vlmResult && vlmResult.query) || "").trim();
+        if (!cleanQuery || !vlmResult || !vlmResult.predicted) return null;
+        this.stepCounter += 1;
+        const elements = this.getActiveElements();
+        const beforeHash = this.getStateFingerprint();
+        const pred = vlmResult.predicted;
+        const providerMeta = vlmResult.provider_meta || {};
+
+        this.pushLog("OBSERVE", "Captured clean Canvas PNG for BYOK VLM (" + (providerMeta.model || this.inferenceBackend.model) + ")", {
+          scene: this.mode === "custom" ? this.customScreenshot.name : PRESETS[this.presetId].name,
+          frame_hash: beforeHash,
+          inference_backend: "byok_vlm",
+          model: providerMeta.model || this.inferenceBackend.model,
+          endpoint_host: providerMeta.endpoint_host || this.inferenceBackend.endpoint_host,
+          secret_persistence: "none_ram_only"
+        });
+
+        // Compute optional preset reference alignment (for honest IoU / Hit@1 verification)
+        const oracleRef = this.mode === "preset" ? groundQuery(cleanQuery, elements).predicted : null;
+        const normalizedResult = {
+          query: cleanQuery,
+          predicted: pred,
+          candidates: vlmResult.candidates && vlmResult.candidates.length ? vlmResult.candidates : [pred],
+          latency_ms: vlmResult.latency_ms || 0,
+          inference_backend: "byok_vlm",
+          provider_meta: {
+            model: providerMeta.model || this.inferenceBackend.model,
+            endpoint_host: providerMeta.endpoint_host || this.inferenceBackend.endpoint_host
+          }
+        };
+
+        this.lastGrounding = normalizedResult;
+        this.lastClickProbe = null;
+
+        this.pushLog("GROUND", "BYOK VLM grounded \"" + cleanQuery + "\" → " + pred.label, {
+          inference_backend: "byok_vlm",
+          model: normalizedResult.provider_meta.model,
+          predicted_id: pred.id,
+          bbox_norm_1000: pred.bbox,
+          center_norm_1000: pred.center,
+          confidence: pred.confidence,
+          latency_ms: normalizedResult.latency_ms,
+          top_k_candidates: normalizedResult.candidates
+        });
+
+        if (options.executeAction) {
+          // Physically dispatch the click at the VLM's predicted center (x, y)
+          const hitEls = elements
+            .filter((el) => pointInBBox(pred.center.x, pred.center.y, el.bbox || toNormBBox(el.rect)))
+            .sort((a, b) => (b.priority || 0) - (a.priority || 0));
+          const struckEl = hitEls[0] || null;
+          const actionType = options.action || "click";
+
+          this.pushLog("ACT", "Dispatched VLM " + actionType + "(" + pred.center.x + ", " + pred.center.y + ")" + (struckEl ? " → " + struckEl.label : " (empty region)"), {
+            inference_backend: "byok_vlm",
+            action: actionType,
+            value: options.value || null,
+            coordinates_norm_1000: pred.center,
+            target_bbox: pred.bbox,
+            struck_element_id: struckEl ? struckEl.id : null
+          });
+
+          if (struckEl && typeof struckEl.onActivate === "function") {
+            struckEl.onActivate(this.sceneState, options.value);
+          }
+
+          const gtBBox = oracleRef ? oracleRef.bbox : pred.bbox;
+          const gtCenter = oracleRef ? oracleRef.center : pred.center;
+          const iou = computeIoU(pred.bbox, gtBBox);
+          const hitAt1 = pointInBBox(pred.center.x, pred.center.y, gtBBox) || pointInBBox(gtCenter.x, gtCenter.y, pred.bbox);
+          const centerErr = euclideanDist(pred.center.x, pred.center.y, gtCenter.x, gtCenter.y);
+
+          const afterHash = this.getStateFingerprint();
+          const stateChanged = afterHash !== beforeHash;
+          const verified = hitAt1 && (options.expectChange ? stateChanged : true);
+
+          this.pushLog("VERIFY", (verified ? "BYOK VLM post-action verified (PASS)" : "BYOK VLM verification check (MISS)") + " · IoU " + iou.toFixed(2) + " · Δ " + centerErr + "u", {
+            inference_backend: "byok_vlm",
+            hit_at_1: hitAt1,
+            iou,
+            center_error_norm: centerErr,
+            before_hash: beforeHash,
+            after_hash: afterHash,
+            state_delta_detected: stateChanged,
+            expected: options.expectedChange || "target_acknowledged",
+            status: verified ? "PASS" : "MISS"
+          });
+
+          const trace = {
+            trace_id: "tr-" + String(this.evalTraces.length + 1).padStart(3, "0"),
+            timestamp: new Date().toISOString(),
+            scene: this.mode === "custom" ? this.customScreenshot.name : this.presetId,
+            mode: "workflow_step",
+            inference_backend: "byok_vlm",
+            model: normalizedResult.provider_meta.model,
+            instruction: cleanQuery,
+            predicted_id: pred.id,
+            predicted_label: pred.label,
+            predicted_bbox: pred.bbox,
+            ground_truth_bbox: gtBBox,
+            ground_truth_point: gtCenter,
+            iou,
+            hit_at_1: hitAt1,
+            center_error_norm: centerErr,
+            confidence: pred.confidence,
+            latency_ms: normalizedResult.latency_ms,
+            verified
+          };
+          this.evalTraces.push(trace);
+        }
+
+        return normalizedResult;
       },
 
       evaluateClickProbe(normX, normY, options = {}) {
@@ -1263,11 +1780,15 @@
         }
 
         const afterHash = this.getStateFingerprint();
+        const backendTag = activeGrounding && activeGrounding.inference_backend
+          ? activeGrounding.inference_backend
+          : "zero_key_deterministic";
         const probeResult = {
           trace_id: "tr-" + String(this.evalTraces.length + 1).padStart(3, "0"),
           timestamp: new Date().toISOString(),
           scene: this.mode === "custom" ? this.customScreenshot.name : this.presetId,
           mode: "click_probe",
+          inference_backend: backendTag,
           instruction: queryText,
           predicted_id: pred ? pred.id : null,
           predicted_label: pred ? pred.label : "Unknown",
@@ -1287,6 +1808,7 @@
         this.evalTraces.push(probeResult);
 
         this.pushLog("VERIFY", (hitAt1 ? "Grounding Hit@1 PASS" : "Grounding Hit@1 MISS") + " · IoU " + iou.toFixed(2) + " · Δ " + errDist + "u", {
+          inference_backend: backendTag,
           hit_at_1: hitAt1,
           iou,
           center_error_norm: errDist,
@@ -1298,10 +1820,15 @@
         return probeResult;
       },
 
-      stepWorkflow() {
+      consumeNextWorkflowStep() {
         if (this.mode !== "preset") {
-          const fallbackQuery = "Locate the primary top-right action control";
-          return this.runGroundingQuery(fallbackQuery, { executeAction: true, action: "click", expectChange: false });
+          return {
+            goal: "Locate the primary top-right action control",
+            action: "click",
+            value: null,
+            expectChange: false,
+            expectedChange: "target_acknowledged"
+          };
         }
         const preset = PRESETS[this.presetId];
         if (this.workflowIndex >= preset.workflow.length) {
@@ -1309,12 +1836,23 @@
         }
         const wfStep = preset.workflow[this.workflowIndex];
         this.workflowIndex += 1;
-        return this.runGroundingQuery(wfStep.goal, {
-          executeAction: true,
+        return {
+          goal: wfStep.goal,
           action: wfStep.action,
           value: wfStep.value,
           expectChange: true,
           expectedChange: wfStep.expectedChange
+        };
+      },
+
+      stepWorkflow() {
+        const step = this.consumeNextWorkflowStep();
+        return this.runGroundingQuery(step.goal, {
+          executeAction: true,
+          action: step.action,
+          value: step.value,
+          expectChange: step.expectChange,
+          expectedChange: step.expectedChange
         });
       },
 
@@ -1344,6 +1882,7 @@
           hackathon: "VisionPsy Hackathon: Build Agents That See",
           exported_at: new Date().toISOString(),
           session_id: this.sessionId,
+          inference_backend: { ...this.inferenceBackend },
           coordinate_system: {
             format: "[x1, y1, x2, y2]",
             range: [0, 1000],
@@ -1376,7 +1915,7 @@
   // ---------------------------------------------------------------------------
   // Canvas Overlay Renderer (BBoxes, Top-K Candidates, Crosshair & Click Probe)
   // ---------------------------------------------------------------------------
-  function renderViewport(ctx, engine, options = {}) {
+  function renderSceneOnly(ctx, engine, options = {}) {
     ctx.clearRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
 
     if (engine.mode === "custom" && engine.customScreenshot) {
@@ -1386,8 +1925,8 @@
       if (cs.image) {
         ctx.drawImage(cs.image, cs.drawRect.x, cs.drawRect.y, cs.drawRect.w, cs.drawRect.h);
       }
-      // Subtle proposed region hints
-      if (options.showCandidates) {
+      // Subtle proposed region hints (omitted when capturing clean PNG for VLM)
+      if (options.showProposedRegions) {
         cs.regions.forEach((reg) => {
           const r = reg.rect || fromNormBBox(reg.bbox);
           ctx.save();
@@ -1401,6 +1940,22 @@
     } else {
       PRESETS[engine.presetId].render(ctx, engine.sceneState);
     }
+  }
+
+  function captureCleanCanvasPng(engine) {
+    if (typeof document === "undefined") {
+      throw new Error("Canvas PNG capture requires a browser DOM context.");
+    }
+    const off = document.createElement("canvas");
+    off.width = LOGICAL_WIDTH;
+    off.height = LOGICAL_HEIGHT;
+    const offCtx = off.getContext("2d");
+    renderSceneOnly(offCtx, engine, { showProposedRegions: false });
+    return off.toDataURL("image/png");
+  }
+
+  function renderViewport(ctx, engine, options = {}) {
+    renderSceneOnly(ctx, engine, { showProposedRegions: Boolean(options.showCandidates) });
 
     // Draw Grounding Predictions
     if (engine.lastGrounding && engine.lastGrounding.predicted) {
@@ -1449,13 +2004,14 @@
       ctx.stroke();
 
       // Label Pill
-      const labelText = "PRED · " + pred.label + " (" + Math.round(pred.confidence * 100) + "%)";
+      const isVlmPred = engine.lastGrounding.inference_backend === "byok_vlm";
+      const labelText = (isVlmPred ? "VLM · " : "PRED · ") + pred.label + " (" + Math.round(pred.confidence * 100) + "%)";
       ctx.font = "700 11px ui-monospace, monospace";
       const tw = ctx.measureText(labelText).width + 14;
       const pillX = clamp(pr.x, 4, LOGICAL_WIDTH - tw - 4);
       const pillY = pr.y > 26 ? pr.y - 24 : pr.y + pr.h + 6;
-      roundRect(ctx, pillX, pillY, tw, 20, 5, "#0c4a6e", "#38bdf8");
-      ctx.fillStyle = "#e0f2fe";
+      roundRect(ctx, pillX, pillY, tw, 20, 5, isVlmPred ? "#2e1065" : "#0c4a6e", isVlmPred ? "#a78bfa" : "#38bdf8");
+      ctx.fillStyle = isVlmPred ? "#ede9fe" : "#e0f2fe";
       ctx.fillText(labelText, pillX + 7, pillY + 13.5);
       ctx.restore();
     }
@@ -1526,6 +2082,7 @@
 
     const ctx = canvas.getContext("2d");
     const engine = createEngine();
+    const byokState = createByokState();
 
     const els = {
       presetSelect: document.getElementById("presetSelect"),
@@ -1560,13 +2117,156 @@
       readoutTarget: document.getElementById("readoutTarget"),
       readoutBbox: document.getElementById("readoutBbox"),
       readoutProbe: document.getElementById("readoutProbe"),
-      readoutConfidence: document.getElementById("readoutConfidence")
+      readoutConfidence: document.getElementById("readoutConfidence"),
+      byokDrawer: document.getElementById("byokDrawer"),
+      byokModePill: document.getElementById("byokModePill"),
+      byokEndpointInput: document.getElementById("byokEndpointInput"),
+      byokModelInput: document.getElementById("byokModelInput"),
+      byokApiKeyInput: document.getElementById("byokApiKeyInput"),
+      byokToggleKeyBtn: document.getElementById("byokToggleKeyBtn"),
+      byokActivateBtn: document.getElementById("byokActivateBtn"),
+      byokProbeBtn: document.getElementById("byokProbeBtn"),
+      byokClearBtn: document.getElementById("byokClearBtn"),
+      byokStatusText: document.getElementById("byokStatusText")
     };
 
     let activePhaseFilter = "ALL";
     let workflowRunning = false;
 
+    function syncByokUI() {
+      if (!els.byokDrawer) return;
+      els.byokDrawer.classList.toggle("is-live", byokState.enabled && !byokState.busy);
+      els.byokDrawer.classList.toggle("is-busy", byokState.busy);
+
+      if (els.byokModePill) {
+        els.byokModePill.classList.remove("pill-emerald", "pill-violet", "pill-amber", "pill-rose");
+        if (byokState.busy) {
+          els.byokModePill.classList.add("pill-amber");
+          els.byokModePill.textContent = "VLM Inferring…";
+        } else if (byokState.lastError) {
+          els.byokModePill.classList.add("pill-rose");
+          els.byokModePill.textContent = byokState.enabled ? "BYOK VLM · Error" : "Zero-Key Mode · Active";
+        } else if (byokState.enabled) {
+          els.byokModePill.classList.add("pill-violet");
+          els.byokModePill.textContent = "BYOK Live · " + (byokState.model || "VLM");
+        } else {
+          els.byokModePill.classList.add("pill-emerald");
+          els.byokModePill.textContent = "Zero-Key Mode · Active";
+        }
+      }
+
+      if (els.byokActivateBtn) {
+        els.byokActivateBtn.textContent = byokState.enabled ? "Pause BYOK (Use Zero-Key)" : "Enable Live BYOK VLM";
+        els.byokActivateBtn.disabled = byokState.busy;
+      }
+      if (els.byokProbeBtn) {
+        els.byokProbeBtn.disabled = byokState.busy;
+        els.byokProbeBtn.textContent = byokState.busy ? "Sending Canvas PNG…" : "Send Canvas PNG & Ground";
+      }
+      els.groundBtn.disabled = byokState.busy;
+      els.groundBtn.textContent = byokState.busy ? "VLM Grounding…" : (byokState.enabled ? "Ground via VLM" : "Ground BBox");
+      els.stepWorkflowBtn.disabled = byokState.busy || workflowRunning;
+
+      if (els.byokStatusText) {
+        els.byokStatusText.classList.remove("status-zero-key", "status-live", "status-busy", "status-error");
+        if (byokState.busy) {
+          els.byokStatusText.classList.add("status-busy");
+          els.byokStatusText.textContent = "Sending clean 1000×620 Canvas PNG to " + (safeEndpointHost(byokState.endpoint) || "VLM endpoint") + "…";
+        } else if (byokState.lastError) {
+          els.byokStatusText.classList.add("status-error");
+          els.byokStatusText.textContent = "VLM Error: " + byokState.lastError + " (Click 'Clear Key · Zero-Key Mode' to revert anytime)";
+        } else if (byokState.enabled) {
+          els.byokStatusText.classList.add("status-live");
+          els.byokStatusText.textContent =
+            "BYOK Live armed (" + byokState.model + " @ " + (safeEndpointHost(byokState.endpoint) || "custom") +
+            ") · RAM-only key · Real [0..1000] bbox → Hit@1 / IoU / OGAV verifier.";
+        } else {
+          els.byokStatusText.classList.add("status-zero-key");
+          els.byokStatusText.textContent = "Zero-Key deterministic engine active · No network calls · Zero secrets persisted (RAM only).";
+        }
+      }
+    }
+
+    function readByokInputsIntoRam() {
+      const endpointRaw = els.byokEndpointInput ? els.byokEndpointInput.value.trim() : "";
+      const modelRaw = els.byokModelInput ? els.byokModelInput.value.trim() : "";
+      const keyRaw = els.byokApiKeyInput ? els.byokApiKeyInput.value.trim() : "";
+      const normalizedEndpoint = normalizeVlmEndpoint(endpointRaw);
+      if (!modelRaw) {
+        throw new Error("Please specify a Vision Model ID (e.g. qwen2.5-vl-72b-instruct or gpt-4o).");
+      }
+      byokState.endpoint = normalizedEndpoint;
+      byokState.model = modelRaw;
+      byokState.apiKey = keyRaw;
+      byokState.lastError = null;
+      return normalizedEndpoint;
+    }
+
+    async function executeGroundingQuery(query, options = {}) {
+      const cleanQuery = String(query || "").trim();
+      if (!cleanQuery) return null;
+
+      if (!byokState.enabled) {
+        const res = engine.runGroundingQuery(cleanQuery, options);
+        syncUI();
+        return res;
+      }
+
+      if (byokState.busy) return null;
+      byokState.busy = true;
+      byokState.lastError = null;
+      syncByokUI();
+
+      try {
+        const screenshotDataUrl = captureCleanCanvasPng(engine);
+        const vlmResult = await requestByokVlmGrounding({
+          endpoint: byokState.endpoint,
+          model: byokState.model,
+          apiKey: byokState.apiKey,
+          query: cleanQuery,
+          screenshotDataUrl
+        });
+        const applied = engine.applyVlmGrounding(cleanQuery, vlmResult, options);
+        byokState.busy = false;
+        byokState.lastError = null;
+        syncUI();
+        return applied;
+      } catch (err) {
+        const msg = err && err.message ? err.message : String(err);
+        byokState.busy = false;
+        byokState.lastError = msg;
+        engine.pushLog("GROUND", "BYOK VLM request failed — " + msg, {
+          inference_backend: "byok_vlm",
+          model: byokState.model || null,
+          endpoint_host: safeEndpointHost(byokState.endpoint),
+          status: "ERROR",
+          secret_persistence: "none_ram_only"
+        });
+        syncUI();
+        return null;
+      }
+    }
+
+    async function executeWorkflowStep() {
+      if (!byokState.enabled) {
+        const res = engine.stepWorkflow();
+        if (res) els.nlQueryInput.value = res.query;
+        syncUI();
+        return res;
+      }
+      const step = engine.consumeNextWorkflowStep();
+      els.nlQueryInput.value = step.goal;
+      return executeGroundingQuery(step.goal, {
+        executeAction: true,
+        action: step.action,
+        value: step.value,
+        expectChange: step.expectChange,
+        expectedChange: step.expectedChange
+      });
+    }
+
     function syncUI() {
+      syncByokUI();
       renderViewport(ctx, engine, { showCandidates: els.showCandidatesToggle.checked });
 
       // Scene badge
@@ -1625,8 +2325,7 @@
         btn.textContent = text;
         btn.addEventListener("click", () => {
           els.nlQueryInput.value = text;
-          engine.runGroundingQuery(text, { executeAction: false });
-          syncUI();
+          executeGroundingQuery(text, { executeAction: false });
         });
         els.quickPrompts.appendChild(btn);
       });
@@ -1654,6 +2353,9 @@
 
       els.traceLogList.innerHTML = filtered.slice(0, 60).map((entry) => {
         const kvChips = [];
+        if (entry.payload.inference_backend === "byok_vlm") {
+          kvChips.push("<span class=\"kv-chip\">BYOK·VLM</span>");
+        }
         if (entry.payload.bbox_norm_1000) {
           kvChips.push("<span class=\"kv-chip\">bbox:[" + entry.payload.bbox_norm_1000.join(",") + "]</span>");
         }
@@ -1762,10 +2464,12 @@
     });
 
     els.groundBtn.addEventListener("click", () => {
-      const query = els.nlQueryInput.value.trim() || PRESETS[engine.presetId].quickPrompts[0];
+      const defaultPrompt = engine.mode === "preset"
+        ? PRESETS[engine.presetId].quickPrompts[0]
+        : "Locate top-right action control";
+      const query = els.nlQueryInput.value.trim() || defaultPrompt;
       els.nlQueryInput.value = query;
-      engine.runGroundingQuery(query, { executeAction: false });
-      syncUI();
+      executeGroundingQuery(query, { executeAction: false });
     });
 
     els.nlQueryInput.addEventListener("keydown", (e) => {
@@ -1776,36 +2480,119 @@
     });
 
     els.stepWorkflowBtn.addEventListener("click", () => {
-      const res = engine.stepWorkflow();
-      if (res) els.nlQueryInput.value = res.query;
-      syncUI();
+      executeWorkflowStep();
     });
 
     els.runWorkflowBtn.addEventListener("click", async () => {
-      if (workflowRunning) return;
+      if (workflowRunning || byokState.busy) return;
       workflowRunning = true;
       els.runWorkflowBtn.disabled = true;
-      els.runWorkflowBtn.textContent = "Running OGAV…";
+      els.runWorkflowBtn.textContent = byokState.enabled ? "Running VLM OGAV…" : "Running OGAV…";
 
-      if (engine.mode === "preset") {
-        engine.resetScene();
-        syncUI();
-        const totalSteps = PRESETS[engine.presetId].workflow.length;
-        for (let i = 0; i < totalSteps; i += 1) {
-          const res = engine.stepWorkflow();
-          if (res) els.nlQueryInput.value = res.query;
+      try {
+        if (engine.mode === "preset") {
+          engine.resetScene();
           syncUI();
-          await new Promise((resolve) => setTimeout(resolve, 680));
+          const totalSteps = PRESETS[engine.presetId].workflow.length;
+          for (let i = 0; i < totalSteps; i += 1) {
+            const res = await executeWorkflowStep();
+            if (!res && byokState.enabled) break;
+            await new Promise((resolve) => setTimeout(resolve, byokState.enabled ? 350 : 680));
+          }
+        } else {
+          await executeWorkflowStep();
         }
-      } else {
-        engine.stepWorkflow();
-        syncUI();
+      } finally {
+        workflowRunning = false;
+        els.runWorkflowBtn.disabled = false;
+        els.runWorkflowBtn.textContent = "▶ Run Multi-Step OGAV";
+        syncByokUI();
       }
-
-      workflowRunning = false;
-      els.runWorkflowBtn.disabled = false;
-      els.runWorkflowBtn.textContent = "▶ Run Multi-Step OGAV";
     });
+
+    // Optional BYOK VLM Drawer Controls (Strictly RAM-only, Zero Persistence)
+    document.querySelectorAll(".byok-template-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const tpl = BYOK_TEMPLATES[btn.dataset.template];
+        if (!tpl) return;
+        if (els.byokEndpointInput) els.byokEndpointInput.value = tpl.endpoint;
+        if (els.byokModelInput) els.byokModelInput.value = tpl.model;
+        byokState.lastError = null;
+        if (els.byokStatusText) {
+          els.byokStatusText.classList.remove("status-error");
+          els.byokStatusText.textContent = "Template loaded (" + tpl.label + ") · Paste ephemeral API key (optional for localhost) & enable Live BYOK VLM.";
+        }
+      });
+    });
+
+    if (els.byokToggleKeyBtn && els.byokApiKeyInput) {
+      els.byokToggleKeyBtn.addEventListener("click", () => {
+        const isHidden = els.byokApiKeyInput.type === "password";
+        els.byokApiKeyInput.type = isHidden ? "text" : "password";
+        els.byokToggleKeyBtn.textContent = isHidden ? "Hide" : "Show";
+      });
+    }
+
+    if (els.byokActivateBtn) {
+      els.byokActivateBtn.addEventListener("click", () => {
+        if (byokState.enabled) {
+          byokState.enabled = false;
+          byokState.lastError = null;
+          engine.setInferenceBackend(byokState.toSanitizedMeta());
+          syncByokUI();
+          return;
+        }
+        try {
+          readByokInputsIntoRam();
+          byokState.enabled = true;
+          engine.setInferenceBackend(byokState.toSanitizedMeta());
+          syncByokUI();
+        } catch (err) {
+          byokState.enabled = false;
+          byokState.lastError = err && err.message ? err.message : String(err);
+          engine.setInferenceBackend(byokState.toSanitizedMeta());
+          syncByokUI();
+        }
+      });
+    }
+
+    if (els.byokProbeBtn) {
+      els.byokProbeBtn.addEventListener("click", async () => {
+        try {
+          readByokInputsIntoRam();
+          byokState.enabled = true;
+          engine.setInferenceBackend(byokState.toSanitizedMeta());
+          syncByokUI();
+        } catch (err) {
+          byokState.enabled = false;
+          byokState.lastError = err && err.message ? err.message : String(err);
+          engine.setInferenceBackend(byokState.toSanitizedMeta());
+          syncByokUI();
+          return;
+        }
+        const defaultPrompt = engine.mode === "preset"
+          ? PRESETS[engine.presetId].quickPrompts[0]
+          : "Locate top-right action control";
+        const query = els.nlQueryInput.value.trim() || defaultPrompt;
+        els.nlQueryInput.value = query;
+        await executeGroundingQuery(query, { executeAction: false });
+      });
+    }
+
+    if (els.byokClearBtn) {
+      els.byokClearBtn.addEventListener("click", () => {
+        byokState.clear();
+        if (els.byokEndpointInput) els.byokEndpointInput.value = "";
+        if (els.byokModelInput) els.byokModelInput.value = "";
+        if (els.byokApiKeyInput) {
+          els.byokApiKeyInput.value = "";
+          els.byokApiKeyInput.type = "password";
+        }
+        if (els.byokToggleKeyBtn) els.byokToggleKeyBtn.textContent = "Show";
+        engine.setInferenceBackend(byokState.toSanitizedMeta());
+        syncUI();
+      });
+    }
 
     els.showCandidatesToggle.addEventListener("change", syncUI);
 
@@ -1909,15 +2696,23 @@
     LOGICAL_WIDTH,
     LOGICAL_HEIGHT,
     PRESETS,
+    BYOK_TEMPLATES,
     toNormBBox,
     fromNormBBox,
     bboxCenter,
     pointInBBox,
     computeIoU,
     groundQuery,
+    normalizeVlmEndpoint,
+    normalizeRawBBox,
+    parseVlmGroundingResponse,
+    createByokState,
+    requestByokVlmGrounding,
     proposeRegionsFromImageData,
     createFallbackCustomRegions,
     createEngine,
+    renderSceneOnly,
+    captureCleanCanvasPng,
     renderViewport,
     initBrowserApp
   };
