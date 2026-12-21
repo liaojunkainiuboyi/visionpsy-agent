@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="VisionPsy Agent — Zero-backend interactive browser visual-grounding sandbox for VisionPsy Hackathon: Build Agents That See." />
+  <title>VisionPsy Agent · Interactive Visual-Grounding Sandbox</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Studio Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <span class="brand-ring"></span>
+          <span class="brand-core"></span>
+        </div>
+        <div>
+          <div class="brand-title-row">
+            <h1>VisionPsy Agent</h1>
+            <span class="pill pill-cyan">Build Agents That See</span>
+            <span class="pill pill-emerald">Zero-Backend · Static</span>
+          </div>
+          <p class="brand-subtitle">Interactive Browser Visual-Grounding Sandbox · Observe → Ground → Act → Verify</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <label class="btn btn-secondary file-upload-btn" for="screenshotInput">
+          <span>Upload UI Screenshot</span>
+          <input id="screenshotInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
+        </label>
+        <button id="previewJsonBtn" class="btn btn-secondary" type="button">Inspect Eval JSON</button>
+        <button id="exportJsonBtn" class="btn btn-primary" type="button">Export Grounding Eval JSON</button>
+      </div>
+    </header>
+
+    <!-- Live Telemetry Metrics Strip -->
+    <section class="metrics-strip" aria-label="Grounding Evaluation Metrics">
+      <div class="metric-card">
+        <span class="metric-label">Hit@1 Accuracy</span>
+        <strong id="metricHitRate" class="metric-value accent-emerald">—</strong>
+        <span id="metricHitDetail" class="metric-sub">Click canvas or run workflow</span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label">Mean IoU</span>
+        <strong id="metricMeanIou" class="metric-value accent-cyan">—</strong>
+        <span class="metric-sub">Predicted vs Ground-Truth BBox</span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label">OGAV Verified Steps</span>
+        <strong id="metricVerified" class="metric-value accent-violet">0 / 0</strong>
+        <span class="metric-sub">Post-action visual state diff</span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label">Median Grounding Latency</span>
+        <strong id="metricLatency" class="metric-value accent-amber">—</strong>
+        <span class="metric-sub">Client-side inference trace</span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label">Active Coordinate Space</span>
+        <strong id="metricCoords" class="metric-value">1000 × 620</strong>
+        <span class="metric-sub">Normalized [0..1000] BBox</span>
+      </div>
+    </section>
+
+    <!-- Main Workbench Grid -->
+    <main class="workbench">
+      <!-- Left: Visual Grounding Canvas & Controls -->
+      <section class="panel canvas-panel" aria-label="Visual Grounding Sandbox">
+        <div class="panel-header">
+          <div class="panel-heading">
+            <h2>Visual Grounding Viewport</h2>
+            <span id="sceneBadge" class="status-badge">Preset · VisionCloud Release Console</span>
+          </div>
+          <div class="preset-bar" role="group" aria-label="UI Presets">
+            <label class="sr-only" for="presetSelect">UI Scene Preset</label>
+            <select id="presetSelect" class="select-input">
+              <option value="cloud-deploy">Desktop Web · VisionCloud Deploy Console</option>
+              <option value="ecommerce-checkout">Web App · NovaGear Checkout &amp; Promo</option>
+              <option value="ide-pr-review">Desktop IDE · CodeSight PR #418 Review</option>
+            </select>
+            <button id="resetSceneBtn" class="btn btn-ghost" type="button" title="Reset preset UI state and overlays">Reset Scene</button>
+          </div>
+        </div>
+
+        <!-- Natural-Language Prompt Bar -->
+        <div class="prompt-bar">
+          <div class="prompt-input-wrap">
+            <label class="sr-only" for="nlQueryInput">Natural language grounding instruction</label>
+            <input
+              id="nlQueryInput"
+              class="text-input"
+              type="text"
+              placeholder="Describe a UI target or action, e.g. 'Click the Deploy to Production button'..."
+              autocomplete="off"
+            />
+            <button id="groundBtn" class="btn btn-violet" type="button">Ground BBox</button>
+          </div>
+
+          <div class="workflow-controls">
+            <button id="runWorkflowBtn" class="btn btn-emerald" type="button">▶ Run Multi-Step OGAV</button>
+            <button id="stepWorkflowBtn" class="btn btn-secondary" type="button">Step +1</button>
+            <label class="toggle-chip" title="Show secondary top-K grounding candidate bounding boxes">
+              <input id="showCandidatesToggle" type="checkbox" checked />
+              <span>Top-K Boxes</span>
+            </label>
+            <label class="toggle-chip" title="Click on canvas probes ground truth against current predicted BBox">
+              <input id="clickProbeToggle" type="checkbox" checked />
+              <span>Click-to-Test Eval</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Quick Prompts for Active Preset -->
+        <div id="quickPrompts" class="quick-prompts" aria-label="Suggested natural-language prompts"></div>
+
+        <!-- Interactive Canvas Viewport -->
+        <div id="canvasDropZone" class="canvas-stage">
+          <canvas id="viewportCanvas" width="1000" height="620" aria-label="Interactive UI visual grounding canvas"></canvas>
+          <div class="canvas-overlay-hint" id="canvasHint">
+            Click anywhere on the screenshot to test NL → BBox grounding trace · Drag &amp; drop any PNG/JPG screenshot to load custom UI
+          </div>
+        </div>
+
+        <!-- Grounding Inspection Strip below Canvas -->
+        <div class="grounding-readout" aria-live="polite">
+          <div class="readout-item">
+            <span class="readout-label">Predicted Target</span>
+            <code id="readoutTarget" class="readout-code">Awaiting query or click…</code>
+          </div>
+          <div class="readout-item">
+            <span class="readout-label">Normalized BBox [x1, y1, x2, y2]</span>
+            <code id="readoutBbox" class="readout-code">[—, —, —, —]</code>
+          </div>
+          <div class="readout-item">
+            <span class="readout-label">Click Probe / IoU</span>
+            <code id="readoutProbe" class="readout-code">Click viewport to evaluate</code>
+          </div>
+          <div class="readout-item">
+            <span class="readout-label">Confidence</span>
+            <code id="readoutConfidence" class="readout-code">—</code>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Multi-Step OGAV Execution Log Inspector -->
+      <aside class="panel trace-panel" aria-label="Observe-Ground-Act-Verify Execution Inspector">
+        <div class="panel-header">
+          <div class="panel-heading">
+            <h2>OGAV Execution Trace</h2>
+            <span id="traceCountBadge" class="status-badge">0 events</span>
+          </div>
+          <button id="clearLogsBtn" class="btn btn-ghost" type="button">Clear</button>
+        </div>
+
+        <!-- Phase Pipeline Status Pills -->
+        <div class="phase-tracker" id="phaseTracker" aria-label="Current OGAV Pipeline Phase">
+          <div class="phase-pill" data-phase="OBSERVE">1 · OBSERVE</div>
+          <div class="phase-pill" data-phase="GROUND">2 · GROUND</div>
+          <div class="phase-pill" data-phase="ACT">3 · ACT</div>
+          <div class="phase-pill" data-phase="VERIFY">4 · VERIFY</div>
+        </div>
+
+        <!-- Phase Filter Bar -->
+        <div class="filter-bar" role="group" aria-label="Filter trace logs by phase">
+          <button class="filter-chip active" data-filter="ALL" type="button">All</button>
+          <button class="filter-chip" data-filter="OBSERVE" type="button">Observe</button>
+          <button class="filter-chip" data-filter="GROUND" type="button">Ground</button>
+          <button class="filter-chip" data-filter="ACT" type="button">Act</button>
+          <button class="filter-chip" data-filter="VERIFY" type="button">Verify</button>
+        </div>
+
+        <!-- Scrollable Trace List -->
+        <div id="traceLogList" class="trace-list">
+          <div class="empty-trace">
+            Run a natural-language grounding query, click any element on the canvas, or launch the multi-step OGAV workflow to inspect live agent execution traces.
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Architecture Section -->
+    <section class="panel architecture-panel" aria-label="System Architecture Diagram">
+      <div class="panel-header">
+        <div class="panel-heading">
+          <h2>System Architecture · Closed-Loop Visual Grounding</h2>
+          <span class="status-badge">1200 × 620 Strict SVG · Zero-Backend Static Bundle</span>
+        </div>
+        <a class="btn btn-ghost" href="./architecture.svg" target="_blank" rel="noopener noreferrer">Open Full SVG</a>
+      </div>
+      <div class="architecture-frame">
+        <img
+          src="./architecture.svg"
+          alt="VisionPsy Agent Observe-Ground-Act-Verify visual grounding architecture diagram"
+          width="1200"
+          height="620"
+        />
+      </div>
+      <div class="architecture-notes">
+        <div class="note-card">
+          <h3>Normalized Coordinate Grounding</h3>
+          <p>All predictions emit resolution-independent <code>[x1, y1, x2, y2]</code> coordinates in <code>0..1000</code> space alongside top-K candidate boxes and spatial anchors, matching ScreenSpot &amp; OSWorld evaluation conventions.</p>
+        </div>
+        <div class="note-card">
+          <h3>Closed-Loop Visual Verification</h3>
+          <p>Every executed action computes a post-action UI state / frame delta in the <strong>Verify</strong> stage before committing the trace, preventing silent misclicks on dynamic modals and form transitions.</p>
+        </div>
+        <div class="note-card">
+          <h3>Reproducible Eval JSON Export</h3>
+          <p>Every click probe and multi-step workflow run is captured into a portable <code>visionpsy.grounding_eval.v1</code> JSON artifact for offline benchmarking, regression diffing, and judge inspection.</p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>VisionPsy Agent · VisionPsy Hackathon: Build Agents That See</span>
+      <span>100% Static Client-Side Demo · Strictly Relative Paths for GitHub Pages</span>
+    </footer>
+  </div>
+
+  <!-- Inspect Eval JSON Modal -->
+  <div id="jsonModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="jsonModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="jsonModalTitle">Grounding Evaluation Payload (<code>visionpsy.grounding_eval.v1</code>)</h2>
+        <div class="modal-actions">
+          <button id="copyJsonBtn" class="btn btn-secondary" type="button">Copy JSON</button>
+          <button id="downloadModalJsonBtn" class="btn btn-primary" type="button">Download .json</button>
+          <button id="closeJsonModalBtn" class="btn btn-ghost" type="button" aria-label="Close JSON modal">✕</button>
+        </div>
+      </div>
+      <pre id="jsonPreviewPre" class="json-pre"></pre>
+    </div>
+  </div>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>

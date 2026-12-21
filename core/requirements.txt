@@ -1,0 +1,28 @@
+# VisionPsy Agent Core Requirements
+# DoraHacks VisionPsy Hackathon: Build Agents That See (Jan 11-17, 2027)
+
+# --- Core Vision, Parsing & Evaluation Runtime ---
+numpy>=1.26.0
+pillow>=10.2.0
+opencv-python>=4.9.0
+pydantic>=2.6.0
+PyYAML>=6.0.1
+tqdm>=4.66.0
+
+# Optional OCR backends (rapidocr recommended for fast CPU/ONNX inference)
+rapidocr-onnxruntime>=1.2.0
+# pytesseract>=0.3.10
+
+# --- QLoRA / LoRA Fine-Tuning (RTX 5060 Ti 16GB / CUDA 12.8+) ---
+# Install PyTorch CUDA wheel matching Blackwell / sm_120:
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
+torch>=2.6.0
+torchvision>=0.21.0
+transformers>=4.49.0
+accelerate>=1.3.0
+peft>=0.14.0
+bitsandbytes>=0.45.0
+datasets>=3.2.0
+qwen-vl-utils>=0.0.10
+safetensors>=0.4.5
+huggingface-hub>=0.27.0
