@@ -24,6 +24,11 @@ from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence, Tupl
 try:
     from .screen_parser import BBox
 except ImportError:  # pragma: no cover
+    import sys
+
+    _core_dir = str(Path(__file__).resolve().parent)
+    if _core_dir not in sys.path:
+        sys.path.insert(0, _core_dir)
     from screen_parser import BBox
 
 
@@ -150,7 +155,8 @@ def parse_grounding_prediction(
 ) -> Tuple[Optional[BBox], Optional[Tuple[float, float]]]:
     """Parse VLM text or structured output into pixel `(pred_bbox, pred_click)`."""
     if isinstance(raw_output, BBox):
-        return raw_output.clamp(img_width, img_height), raw_output.center
+        clamped = raw_output.clamp(img_width, img_height)
+        return clamped, clamped.center
 
     if isinstance(raw_output, (list, tuple)):
         if len(raw_output) == 4:

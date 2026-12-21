@@ -27,6 +27,12 @@ try:
     from .eval_grounding import parse_grounding_prediction
     from .screen_parser import BBox, ParsedScreen, ScreenParser, UIElement, load_image_rgb
 except ImportError:  # pragma: no cover
+    import sys
+    from pathlib import Path
+
+    _core_dir = str(Path(__file__).resolve().parent)
+    if _core_dir not in sys.path:
+        sys.path.insert(0, _core_dir)
     from eval_grounding import parse_grounding_prediction
     from screen_parser import BBox, ParsedScreen, ScreenParser, UIElement, load_image_rgb
 

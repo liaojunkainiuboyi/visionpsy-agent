@@ -50,12 +50,16 @@ class BBox:
     y2: float
 
     def __post_init__(self) -> None:
-        if self.x2 < self.x1:
-            object.__setattr__(self, "x1", float(self.x2))
-            object.__setattr__(self, "x2", float(self.x1))
-        if self.y2 < self.y1:
-            object.__setattr__(self, "y1", float(self.y2))
-            object.__setattr__(self, "y2", float(self.y1))
+        x1, x2 = float(self.x1), float(self.x2)
+        y1, y2 = float(self.y1), float(self.y2)
+        if x2 < x1:
+            x1, x2 = x2, x1
+        if y2 < y1:
+            y1, y2 = y2, y1
+        object.__setattr__(self, "x1", x1)
+        object.__setattr__(self, "y1", y1)
+        object.__setattr__(self, "x2", x2)
+        object.__setattr__(self, "y2", y2)
 
     @property
     def width(self) -> float:
@@ -622,14 +626,22 @@ class ScreenParser:
         kept_ocr = _nms(ocr_items, self.nms_iou_threshold)
         kept_ui = _nms(ui_items, self.nms_iou_threshold)
 
-        # Attach OCR text to enclosing UI boxes (prefer smallest enclosing box)
+        # Attach OCR text to enclosing UI boxes (prefer interactive roles & smallest enclosing box)
         attached_ocr_indices: set[int] = set()
-        for ui in kept_ui:
+        attach_order = sorted(
+            kept_ui,
+            key=lambda u: (0 if u.element_type in ("button", "input", "icon") else 1, u.bbox.area),
+        )
+        for ui in attach_order:
+            if ui.text:
+                continue
             # Skip large container panels from gobbling all child labels
             if ui.element_type == "panel" and ui.bbox.area > img_width * img_height * 0.25:
                 continue
             matched_texts: List[Tuple[float, float, str, int]] = []
             for idx, ocr in enumerate(kept_ocr):
+                if idx in attached_ocr_indices:
+                    continue
                 cx, cy = ocr.bbox.center
                 if ui.bbox.contains_point(cx, cy, margin=4.0):
                     # Ensure OCR box isn't wildly larger than the UI box

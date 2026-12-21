@@ -135,6 +135,8 @@ class TestSyntaxAndPackageIntegrity(unittest.TestCase):
             "agent_loop.py",
             "train_lora.py",
             "eval_grounding.py",
+            "eval_track02_layouts.py",
+            "eval_pixel_screenshots.py",
             "test_visionpsy.py",
         ]
         for fname in expected:
@@ -158,6 +160,10 @@ class TestScreenParser(unittest.TestCase):
         self.assertEqual(qwen_box, (100, 100, 300, 300))
         restored = BBox.from_normalized(qwen_box, 1000, 500, scale=1000.0)
         self.assertAlmostEqual(restored.iou(box), 1.0, places=5)
+
+        # Inverted coordinates should swap cleanly without collapsing to zero width/height
+        inverted = BBox(300, 150, 100, 50)
+        self.assertEqual(inverted, box)
 
     def test_multiscale_grid_and_roi_tiling(self) -> None:
         planner = MultiScaleGridPlanner(grid_rows=4, grid_cols=4, tile_rows=2, tile_cols=2)

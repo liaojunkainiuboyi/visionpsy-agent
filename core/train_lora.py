@@ -27,6 +27,11 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
 try:
     from .screen_parser import BBox, create_synthetic_ui_screenshot
 except ImportError:  # pragma: no cover
+    import sys
+
+    _core_dir = str(Path(__file__).resolve().parent)
+    if _core_dir not in sys.path:
+        sys.path.insert(0, _core_dir)
     from screen_parser import BBox, create_synthetic_ui_screenshot
 
 logger = logging.getLogger(__name__)
