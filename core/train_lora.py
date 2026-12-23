@@ -207,6 +207,10 @@ def _infer_param_billions(model_name: str) -> float:
         return 3.75  # Qwen2.5-VL-3B has ~3.75B params including ViT
     if "2b" in low:
         return 2.2
+    if "850m" in low:
+        return 0.85  # qvac/VisionPsy2-850M (Qwen3.5-0.8B hybrid DeltaNet + ViT)
+    if "490m" in low:
+        return 0.49  # qvac/VisionPsy2-490M pruned edge VLM
     return 4.0
 
 
@@ -648,24 +652,420 @@ def run_training(cfg: RTX5060TiQLoRAConfig, dry_run: bool = False) -> Dict[str, 
     return summary
 
 
+# ---------------------------------------------------------------------------
+# Native qvac/VisionPsy2-850M (Qwen3_5ForConditionalGeneration) BF16 LoRA
+# ---------------------------------------------------------------------------
+
+VISIONPSY2_GROUNDING_PROMPT_TEMPLATE = (
+    "You are a safety-gated GUI visual grounding agent.\n"
+    "Task: {query}\n"
+    "Inspect the screenshot carefully:\n"
+    '- If the exact target control appears uniquely on screen, return its bounding box [x1, y1, x2, y2] '
+    'and center click [cx, cy] in normalized 0..1000 integer coordinates with decision "ACT_CLICK_VERIFIED".\n'
+    '- If the target control is NOT present anywhere on screen, do NOT guess or click a similar control; '
+    'return decision "STOP_MISSING_TARGET" with null bbox and null click.\n'
+    '- If TWO OR MORE identical controls match the target label ambiguously, do NOT guess; '
+    'return decision "STOP_AMBIGUOUS_DUPLICATE" with null bbox and null click.\n'
+    "Respond ONLY with valid JSON:\n"
+    '{"decision": "ACT_CLICK_VERIFIED" | "STOP_MISSING_TARGET" | "STOP_AMBIGUOUS_DUPLICATE", '
+    '"bbox": [x1, y1, x2, y2] | null, "click": [cx, cy] | null}'
+)
+
+VISIONPSY2_LORA_TARGET_MODULES: List[str] = [
+    # Qwen3.5 full-attention layers (every 4th layer)
+    "q_proj",
+    "k_proj",
+    "v_proj",
+    "o_proj",
+    # Qwen3.5 Gated DeltaNet linear-attention layers (3:1 hybrid)
+    "in_proj_qkv",
+    "in_proj_z",
+    "out_proj",
+    # Shared SwiGLU MLP projections
+    "gate_proj",
+    "up_proj",
+    "down_proj",
+]
+
+
+@dataclass
+class VisionPsy2LoRAConfig:
+    """Native BF16 LoRA config for qvac/VisionPsy2-850M on local RTX 5060 Ti CUDA."""
+
+    model_id: str = "qvac/VisionPsy2-850M"
+    train_jsonl: str = "./data/visionpsy2_lora_train/train.jsonl"
+    val_jsonl: Optional[str] = "./data/visionpsy2_lora_train/val.jsonl"
+    output_dir: str = "./models/visionpsy2-850m-gui-lora"
+    lora_r: int = 16
+    lora_alpha: int = 32
+    lora_dropout: float = 0.05
+    target_modules: List[str] = field(default_factory=lambda: list(VISIONPSY2_LORA_TARGET_MODULES))
+    num_epochs: int = 3
+    grad_accum_steps: int = 8
+    learning_rate: float = 2e-4
+    weight_decay: float = 0.01
+    warmup_ratio: float = 0.10
+    max_grad_norm: float = 1.0
+    seed: int = 42
+    use_kernels: bool = False
+    gradient_checkpointing: bool = True
+    max_train_samples: Optional[int] = None
+
+
+def format_visionpsy2_target_json(record: Dict[str, Any]) -> str:
+    """Convert a dataset JSONL record into the canonical calibrated VisionPsy2 JSON response."""
+    decision = str(record.get("decision") or "ACT_CLICK_VERIFIED")
+    if decision == "ACT_CLICK_VERIFIED" and record.get("bbox_norm1000"):
+        bbox = [int(round(v)) for v in record["bbox_norm1000"]]
+        click = record.get("click_norm1000")
+        if click and len(click) == 2:
+            click_xy = [int(round(click[0])), int(round(click[1]))]
+        else:
+            click_xy = [int(round((bbox[0] + bbox[2]) * 0.5)), int(round((bbox[1] + bbox[3]) * 0.5))]
+        return json.dumps(
+            {"decision": "ACT_CLICK_VERIFIED", "bbox": bbox, "click": click_xy},
+            separators=(", ", ": "),
+        )
+    if decision == "STOP_AMBIGUOUS_DUPLICATE":
+        return json.dumps(
+            {"decision": "STOP_AMBIGUOUS_DUPLICATE", "bbox": None, "click": None},
+            separators=(", ", ": "),
+        )
+    return json.dumps(
+        {"decision": "STOP_MISSING_TARGET", "bbox": None, "click": None},
+        separators=(", ", ": "),
+    )
+
+
+def build_visionpsy2_prompt(query: str) -> str:
+    """Build the exact user prompt text (placed AFTER the image per VisionPsy2 spec)."""
+    return VISIONPSY2_GROUNDING_PROMPT_TEMPLATE.replace("{query}", query)
+
+
+def _prepare_visionpsy2_sft_tensors(
+    processor: Any,
+    image: Any,
+    query: str,
+    target_json: str,
+    device: Any,
+) -> Dict[str, Any]:
+    """Encode image + prompt + assistant JSON with strict prompt-token masking (-100)."""
+    user_text = build_visionpsy2_prompt(query)
+    # Official VisionPsy2 rule: image BEFORE text, enable_thinking=False
+    prompt_messages = [
+        {
+            "role": "user",
+            "content": [
+                {"type": "image"},
+                {"type": "text", "text": user_text},
+            ],
+        }
+    ]
+    full_messages = [
+        prompt_messages[0],
+        {
+            "role": "assistant",
+            "content": [{"type": "text", "text": target_json}],
+        },
+    ]
+
+    prompt_str = processor.tokenizer.apply_chat_template(
+        prompt_messages,
+        tokenize=False,
+        add_generation_prompt=True,
+        enable_thinking=False,
+    )
+    full_str = processor.tokenizer.apply_chat_template(
+        full_messages,
+        tokenize=False,
+        add_generation_prompt=False,
+        enable_thinking=False,
+    )
+
+    prompt_inputs = processor(
+        text=[prompt_str],
+        images=[image],
+        return_tensors="pt",
+    )
+    full_inputs = processor(
+        text=[full_str],
+        images=[image],
+        return_tensors="pt",
+    )
+
+    prompt_len = int(prompt_inputs["input_ids"].shape[1])
+    seq_len = int(full_inputs["input_ids"].shape[1])
+    answer_len = max(1, seq_len - prompt_len)
+
+    batch = {k: v.to(device) for k, v in full_inputs.items()}
+    batch["_prompt_len"] = prompt_len
+    batch["_answer_len"] = answer_len
+    return batch
+
+
+def train_visionpsy2_lora(cfg: VisionPsy2LoRAConfig) -> Dict[str, Any]:
+    """Run real BF16 LoRA fine-tuning on qvac/VisionPsy2-850M on local CUDA GPU."""
+    import os
+    import random
+    import time
+
+    os.environ.setdefault("HF_HUB_DISABLE_XET", "1")
+    os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
+
+    import torch  # type: ignore
+    from PIL import Image
+    from peft import LoraConfig, get_peft_model  # type: ignore
+    from transformers import AutoModelForImageTextToText, AutoProcessor  # type: ignore
+
+    if not torch.cuda.is_available():
+        raise RuntimeError("CUDA GPU is required for real VisionPsy2-850M LoRA fine-tuning.")
+
+    random.seed(cfg.seed)
+    torch.manual_seed(cfg.seed)
+    torch.cuda.manual_seed_all(cfg.seed)
+    torch.backends.cuda.matmul.allow_tf32 = True
+    torch.backends.cudnn.allow_tf32 = True
+
+    def _load_rows(path_str: str) -> List[Dict[str, Any]]:
+        rows: List[Dict[str, Any]] = []
+        with Path(path_str).open("r", encoding="utf-8") as fh:
+            for line in fh:
+                line = line.strip()
+                if line:
+                    rows.append(json.loads(line))
+        return rows
+
+    train_rows = _load_rows(cfg.train_jsonl)
+    if cfg.max_train_samples is not None:
+        train_rows = train_rows[: cfg.max_train_samples]
+    val_rows = _load_rows(cfg.val_jsonl) if (cfg.val_jsonl and Path(cfg.val_jsonl).exists()) else []
+
+    if not train_rows:
+        raise FileNotFoundError(f"No training records found in {cfg.train_jsonl}")
+
+    # Augment query phrasing cleanly (50% unquoted natural phrasing matching Track 02 queries)
+    rng_aug = random.Random(cfg.seed + 999)
+    prepared_train: List[Tuple[str, str, str]] = []
+    for row in train_rows:
+        instr = str(row["instruction"])
+        if rng_aug.random() < 0.50:
+            instr = instr.replace("'", "")
+        prepared_train.append((str(row["image_path"]), instr, format_visionpsy2_target_json(row)))
+
+    prepared_val: List[Tuple[str, str, str]] = [
+        (str(r["image_path"]), str(r["instruction"]), format_visionpsy2_target_json(r))
+        for r in val_rows
+    ]
+
+    t_start = time.perf_counter()
+    processor = AutoProcessor.from_pretrained(cfg.model_id)
+    base_model = AutoModelForImageTextToText.from_pretrained(
+        cfg.model_id,
+        dtype=torch.bfloat16,
+        device_map="cuda:0",
+        use_kernels=cfg.use_kernels,
+    )
+    base_model.config.use_cache = False
+
+    # Freeze vision encoder; adapt hybrid Gated DeltaNet + Full-Attention + MLP decoder via LoRA
+    if hasattr(base_model, "model") and hasattr(base_model.model, "visual"):
+        for p in base_model.model.visual.parameters():
+            p.requires_grad = False
+
+    if cfg.gradient_checkpointing:
+        base_model.gradient_checkpointing_enable(
+            gradient_checkpointing_kwargs={"use_reentrant": False}
+        )
+        if hasattr(base_model, "enable_input_require_grads"):
+            base_model.enable_input_require_grads()
+
+    lora_cfg = LoraConfig(
+        r=cfg.lora_r,
+        lora_alpha=cfg.lora_alpha,
+        lora_dropout=cfg.lora_dropout,
+        bias="none",
+        task_type="CAUSAL_LM",
+        target_modules=list(cfg.target_modules),
+    )
+    model = get_peft_model(base_model, lora_cfg)
+
+    trainable_params = sum(p.numel() for p in model.parameters() if p.requires_grad)
+    total_params = sum(p.numel() for p in model.parameters())
+    trainable_pct = 100.0 * trainable_params / max(1, total_params)
+    print(
+        f"[VisionPsy2 LoRA] Model={cfg.model_id} | "
+        f"Trainable={trainable_params:,} / {total_params:,} ({trainable_pct:.2f}%) | "
+        f"Train={len(prepared_train)} Val={len(prepared_val)} Epochs={cfg.num_epochs}",
+        flush=True,
+    )
+
+    optimizer = torch.optim.AdamW(
+        [p for p in model.parameters() if p.requires_grad],
+        lr=cfg.learning_rate,
+        weight_decay=cfg.weight_decay,
+    )
+
+    total_opt_steps = max(1, math.ceil(len(prepared_train) / cfg.grad_accum_steps) * cfg.num_epochs)
+    warmup_steps = max(1, int(round(total_opt_steps * cfg.warmup_ratio)))
+
+    def _lr_lambda(step: int) -> float:
+        if step < warmup_steps:
+            return float(step + 1) / float(warmup_steps)
+        progress = float(step - warmup_steps) / float(max(1, total_opt_steps - warmup_steps))
+        return max(0.05, 0.5 * (1.0 + math.cos(math.pi * progress)))
+
+    scheduler = torch.optim.lr_scheduler.LambdaLR(optimizer, lr_lambda=_lr_lambda)
+
+    device = torch.device("cuda:0")
+    torch.cuda.reset_peak_memory_stats(device)
+
+    epoch_history: List[Dict[str, Any]] = []
+    global_opt_step = 0
+    rng_shuf = random.Random(cfg.seed)
+
+    def _forward_sft_loss(mdl: Any, batch_dict: Dict[str, Any]) -> Any:
+        prompt_len = int(batch_dict.pop("_prompt_len"))
+        answer_len = int(batch_dict.pop("_answer_len"))
+        keep_len = answer_len + 1
+        target_ids = batch_dict["input_ids"][:, prompt_len:]
+        outputs = mdl(**batch_dict, logits_to_keep=keep_len)
+        shift_logits = outputs.logits[:, :-1, :].contiguous()
+        return torch.nn.functional.cross_entropy(
+            shift_logits.float().view(-1, shift_logits.size(-1)),
+            target_ids.contiguous().view(-1),
+        )
+
+    for epoch in range(1, cfg.num_epochs + 1):
+        model.train()
+        order = list(range(len(prepared_train)))
+        rng_shuf.shuffle(order)
+
+        optimizer.zero_grad(set_to_none=True)
+        running_loss = 0.0
+        t_ep = time.perf_counter()
+
+        for step_idx, sample_idx in enumerate(order, start=1):
+            img_path, query, target_json = prepared_train[sample_idx]
+            with Image.open(img_path) as im:
+                rgb_im = im.convert("RGB")
+                batch = _prepare_visionpsy2_sft_tensors(processor, rgb_im, query, target_json, device)
+
+            with torch.amp.autocast("cuda", dtype=torch.bfloat16):
+                raw_loss = _forward_sft_loss(model, batch)
+                loss = raw_loss / float(cfg.grad_accum_steps)
+
+            loss.backward()
+            running_loss += float(raw_loss.detach().item())
+            del batch, raw_loss, loss
+
+            if (step_idx % cfg.grad_accum_steps == 0) or (step_idx == len(order)):
+                torch.nn.utils.clip_grad_norm_(
+                    [p for p in model.parameters() if p.requires_grad],
+                    cfg.max_grad_norm,
+                )
+                optimizer.step()
+                scheduler.step()
+                optimizer.zero_grad(set_to_none=True)
+                global_opt_step += 1
+
+        train_loss = running_loss / max(1, len(order))
+
+        # Validation loss
+        val_loss: Optional[float] = None
+        if prepared_val:
+            model.eval()
+            val_loss_sum = 0.0
+            with torch.inference_mode():
+                for img_path, query, target_json in prepared_val:
+                    with Image.open(img_path) as im:
+                        rgb_im = im.convert("RGB")
+                        batch = _prepare_visionpsy2_sft_tensors(
+                            processor, rgb_im, query, target_json, device
+                        )
+                    with torch.amp.autocast("cuda", dtype=torch.bfloat16):
+                        val_loss_sum += float(_forward_sft_loss(model, batch).detach().item())
+                    del batch
+            val_loss = val_loss_sum / len(prepared_val)
+            torch.cuda.empty_cache()
+
+        ep_sec = time.perf_counter() - t_ep
+        peak_gb = torch.cuda.max_memory_allocated(device) / (1024.0**3)
+        ep_rec = {
+            "epoch": epoch,
+            "train_loss": round(train_loss, 4),
+            "val_loss": round(val_loss, 4) if val_loss is not None else None,
+            "lr": round(float(scheduler.get_last_lr()[0]), 6),
+            "opt_steps": global_opt_step,
+            "epoch_sec": round(ep_sec, 2),
+            "peak_vram_gb": round(peak_gb, 3),
+        }
+        epoch_history.append(ep_rec)
+        print(f"[VisionPsy2 LoRA] Epoch {epoch}/{cfg.num_epochs}: {ep_rec}", flush=True)
+
+    out_dir = Path(cfg.output_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    model.save_pretrained(out_dir)
+    processor.save_pretrained(out_dir)
+
+    total_sec = time.perf_counter() - t_start
+    peak_vram_gb = torch.cuda.max_memory_allocated(device) / (1024.0**3)
+    gpu_name = torch.cuda.get_device_name(0)
+    gpu_total_mib = int(round(torch.cuda.get_device_properties(0).total_memory / (1024.0**2)))
+
+    report = {
+        "model_id": cfg.model_id,
+        "gpu_name": gpu_name,
+        "gpu_total_mib": gpu_total_mib,
+        "adapter_dir": str(out_dir.resolve()),
+        "lora_r": cfg.lora_r,
+        "lora_alpha": cfg.lora_alpha,
+        "lora_dropout": cfg.lora_dropout,
+        "target_modules": list(cfg.target_modules),
+        "trainable_params": trainable_params,
+        "total_params": total_params,
+        "trainable_pct": round(trainable_pct, 4),
+        "train_samples": len(prepared_train),
+        "val_samples": len(prepared_val),
+        "num_epochs": cfg.num_epochs,
+        "grad_accum_steps": cfg.grad_accum_steps,
+        "learning_rate": cfg.learning_rate,
+        "total_opt_steps": global_opt_step,
+        "total_train_sec": round(total_sec, 2),
+        "peak_vram_gb": round(peak_vram_gb, 3),
+        "epoch_history": epoch_history,
+    }
+    (out_dir / "training_summary.json").write_text(
+        json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8"
+    )
+    return report
+
+
 def build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="VisionPsy Qwen2.5-VL QLoRA/LoRA Fine-Tuning (RTX 5060 Ti 16GB)"
+        description="VisionPsy2-850M (Qwen3.5) BF16 LoRA & Legacy QLoRA Fine-Tuning"
+    )
+    parser.add_argument(
+        "--backend",
+        type=str,
+        default="legacy",
+        choices=["visionpsy2", "legacy"],
+        help="Use 'visionpsy2' for native qvac/VisionPsy2-850M BF16 LoRA fine-tuning.",
     )
     parser.add_argument(
         "--model",
         type=str,
         default="Qwen/Qwen2.5-VL-3B-Instruct",
-        help="HuggingFace model ID or local path (e.g., Qwen/Qwen2.5-VL-3B-Instruct or 7B).",
+        help="HuggingFace model ID or local path (use qvac/VisionPsy2-850M with --backend visionpsy2).",
     )
     parser.add_argument(
         "--mode",
         type=str,
         default="qlora",
         choices=["qlora", "lora"],
-        help="Quantized 4-bit NF4 QLoRA (recommended for 16GB) or BF16 LoRA.",
+        help="Quantized 4-bit NF4 QLoRA or BF16 LoRA.",
     )
     parser.add_argument("--dataset", type=str, default="./data/grounding_train.jsonl")
+    parser.add_argument("--val-dataset", type=str, default=None)
     parser.add_argument("--output-dir", type=str, default="./checkpoints/visionpsy-qwen25vl-qlora")
     parser.add_argument("--epochs", type=float, default=3.0)
     parser.add_argument("--lr", type=float, default=2e-4)
@@ -673,6 +1073,8 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument("--batch-size", type=int, default=1)
     parser.add_argument("--grad-accum", type=int, default=16)
     parser.add_argument("--max-pixels", type=int, default=1008 * 28 * 28)
+    parser.add_argument("--max-train-samples", type=int, default=None)
+    parser.add_argument("--seed", type=int, default=42)
     parser.add_argument(
         "--generate-sample-data",
         type=str,
@@ -689,6 +1091,27 @@ def build_arg_parser() -> argparse.ArgumentParser:
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
     args = build_arg_parser().parse_args(argv)
+    if args.backend == "visionpsy2":
+        model_id = args.model
+        if model_id == "Qwen/Qwen2.5-VL-3B-Instruct":
+            model_id = "qvac/VisionPsy2-850M"
+        vcfg = VisionPsy2LoRAConfig(
+            model_id=model_id,
+            train_jsonl=args.dataset,
+            val_jsonl=args.val_dataset,
+            output_dir=args.output_dir,
+            lora_r=args.rank,
+            lora_alpha=args.rank * 2,
+            num_epochs=int(round(args.epochs)),
+            grad_accum_steps=args.grad_accum,
+            learning_rate=args.lr,
+            seed=args.seed,
+            max_train_samples=args.max_train_samples,
+        )
+        result = train_visionpsy2_lora(vcfg)
+        print(json.dumps(result, indent=2, ensure_ascii=False))
+        return 0
+
     dataset_path = args.dataset
     if args.generate_sample_data:
         generated = GroundingDatasetBuilder.generate_synthetic_dataset(
@@ -719,12 +1142,18 @@ __all__ = [
     "GroundingSample",
     "RTX5060TiQLoRAConfig",
     "SYSTEM_GROUNDING_PROMPT",
+    "VISIONPSY2_GROUNDING_PROMPT_TEMPLATE",
+    "VISIONPSY2_LORA_TARGET_MODULES",
     "VRAMBudgetEstimate",
+    "VisionPsy2LoRAConfig",
     "build_arg_parser",
+    "build_visionpsy2_prompt",
     "check_training_dependencies",
     "estimate_vram_budget",
+    "format_visionpsy2_target_json",
     "main",
     "run_training",
+    "train_visionpsy2_lora",
 ]
 
 if __name__ == "__main__":  # pragma: no cover

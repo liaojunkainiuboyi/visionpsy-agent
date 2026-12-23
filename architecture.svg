@@ -1,193 +1,182 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="620" viewBox="0 0 1200 620" role="img" aria-labelledby="arch-title arch-desc">
   <title id="arch-title">VisionPsy Agent Visual-Grounding Architecture (Observe-Ground-Act-Verify)</title>
-  <desc id="arch-desc">Dark architecture diagram illustrating the VisionPsy closed-loop visual agent pipeline: Input Viewport and Natural Language Goal into Observe, Ground, Act, and Verify stages with feedback retry and Grounding Eval JSON export.</desc>
+  <desc id="arch-desc">Bauhaus Precision Optics architectural schematic illustrating the VisionPsy closed-loop visual agent pipeline: Input Viewport and Natural Language Goal into Observe, Ground, Act, and Verify stages with closed-loop feedback and Grounding Eval JSON export.</desc>
 
   <defs>
-    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#060913"/>
-      <stop offset="50%" stop-color="#0b1120"/>
-      <stop offset="100%" stop-color="#070d19"/>
-    </linearGradient>
-
-    <pattern id="gridPattern" width="30" height="30" patternUnits="userSpaceOnUse">
-      <path d="M 30 0 L 0 0 0 30" fill="none" stroke="#1e293b" stroke-opacity="0.35" stroke-width="1"/>
+    <pattern id="draftGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#DFD9CE" stroke-opacity="0.55" stroke-width="1"/>
     </pattern>
 
-    <linearGradient id="observeGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#0e293b"/>
-      <stop offset="100%" stop-color="#0a1929"/>
-    </linearGradient>
-
-    <linearGradient id="groundGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#221942"/>
-      <stop offset="100%" stop-color="#131029"/>
-    </linearGradient>
-
-    <linearGradient id="actGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#33200f"/>
-      <stop offset="100%" stop-color="#1e140c"/>
-    </linearGradient>
-
-    <linearGradient id="verifyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#0d2e26"/>
-      <stop offset="100%" stop-color="#091d1a"/>
-    </linearGradient>
-
-    <linearGradient id="busGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#0f172a"/>
-      <stop offset="50%" stop-color="#131f38"/>
-      <stop offset="100%" stop-color="#0f172a"/>
-    </linearGradient>
-
-    <marker id="arrowCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    <marker id="arrowCobalt" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1D5FA7"/>
     </marker>
-    <marker id="arrowViolet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa"/>
+    <marker id="arrowVermilion" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#D94E2A"/>
     </marker>
-    <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24"/>
+    <marker id="arrowOchre" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#A6631B"/>
     </marker>
-    <marker id="arrowEmerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399"/>
+    <marker id="arrowSage" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1F7A53"/>
     </marker>
-    <marker id="arrowSlate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+    <marker id="arrowInk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#5D6169"/>
     </marker>
   </defs>
 
-  <!-- Canvas Background -->
-  <rect x="0" y="0" width="1200" height="620" fill="url(#bgGrad)"/>
-  <rect x="0" y="0" width="1200" height="620" fill="url(#gridPattern)"/>
+  <!-- Drafting Paper Background & Engineering Grid -->
+  <rect x="0" y="0" width="1200" height="620" fill="#FAF8F5"/>
+  <rect x="0" y="0" width="1200" height="620" fill="url(#draftGrid)"/>
+  <rect x="0.5" y="0.5" width="1199" height="619" fill="none" stroke="#DFD9CE" stroke-width="1"/>
 
-  <!-- Top Header Banner -->
-  <rect x="28" y="20" width="1144" height="58" rx="12" fill="#0f172a" stroke="#1e293b" stroke-width="1.5"/>
-  <circle cx="56" cy="49" r="9" fill="#38bdf8" fill-opacity="0.2" stroke="#38bdf8" stroke-width="2"/>
-  <circle cx="56" cy="49" r="3.5" fill="#38bdf8"/>
-  <text x="78" y="45" fill="#f8fafc" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="18" font-weight="700">VisionPsy Agent Architecture — Observe · Ground · Act · Verify</text>
-  <text x="78" y="65" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5">Zero-Backend Visual-Grounding Sandbox &amp; Closed-Loop GUI Execution Pipeline (Normalized 0..1000 Coordinate Space)</text>
-  <rect x="978" y="34" width="176" height="30" rx="15" fill="#172554" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="1"/>
-  <text x="1066" y="53" text-anchor="middle" fill="#7dd3fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600">VISIONPSY HACKATHON</text>
+  <!-- Top Technical Header Band -->
+  <rect x="24" y="20" width="1152" height="58" rx="4" fill="#FFFFFF" stroke="#DFD9CE" stroke-width="1"/>
+  <rect x="24" y="20" width="4" height="58" fill="#D94E2A"/>
+
+  <!-- Optical Reticle Mark -->
+  <rect x="44" y="36" width="26" height="26" rx="2" fill="#FAF8F5" stroke="#181A1F" stroke-width="1.5"/>
+  <circle cx="57" cy="49" r="5" fill="none" stroke="#D94E2A" stroke-width="1.5"/>
+  <line x1="57" y1="39" x2="57" y2="43" stroke="#181A1F" stroke-width="1.2"/>
+  <line x1="57" y1="55" x2="57" y2="59" stroke="#181A1F" stroke-width="1.2"/>
+  <line x1="47" y1="49" x2="51" y2="49" stroke="#181A1F" stroke-width="1.2"/>
+  <line x1="63" y1="49" x2="67" y2="49" stroke="#181A1F" stroke-width="1.2"/>
+
+  <text x="84" y="45" fill="#181A1F" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="16.5" font-weight="700">VisionPsy Agent Architecture — Observe / Ground / Act / Verify</text>
+  <text x="84" y="64" fill="#5D6169" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="11">Closed-Loop Visual-Grounding Pipeline · Normalized [0..1000] Coordinate Space · Zero-Backend Static Bundle</text>
+
+  <rect x="974" y="34" width="184" height="30" rx="2" fill="#F1EDE6" stroke="#DFD9CE" stroke-width="1"/>
+  <text x="1066" y="53" text-anchor="middle" fill="#181A1F" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700" letter-spacing="0.6">TRACK 02 · OGAV SPEC</text>
 
   <!-- Input Column (Left) -->
-  <rect x="28" y="106" width="174" height="332" rx="14" fill="#0d1526" stroke="#334155" stroke-width="1.5"/>
-  <text x="44" y="132" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" letter-spacing="1">INPUTS</text>
+  <rect x="24" y="102" width="182" height="338" rx="4" fill="#FFFFFF" stroke="#DFD9CE" stroke-width="1"/>
+  <rect x="24" y="102" width="182" height="28" fill="#F1EDE6" stroke="#DFD9CE" stroke-width="1"/>
+  <text x="38" y="120" fill="#5D6169" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700" letter-spacing="1">00 / INPUTS</text>
 
-  <!-- Input Card 1: UI Frame -->
-  <rect x="42" y="146" width="146" height="122" rx="10" fill="#09111f" stroke="#1e3a5f" stroke-width="1.2"/>
-  <rect x="52" y="156" width="126" height="58" rx="6" fill="#0f1d33" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1"/>
-  <rect x="58" y="164" width="44" height="10" rx="3" fill="#1e293b"/>
-  <rect x="58" y="180" width="76" height="8" rx="3" fill="#1e293b"/>
-  <rect x="122" y="192" width="48" height="16" rx="4" fill="#0284c7" fill-opacity="0.35" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="3 2"/>
-  <text x="52" y="232" fill="#e2e8f0" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12.5" font-weight="700">UI Frame / Screen</text>
-  <text x="52" y="248" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">Desktop / Web Preset</text>
-  <text x="52" y="261" fill="#64748b" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">or Uploaded PNG/JPG</text>
+  <!-- Input Card 1: UI Frame (mini screen preview preserves #060913 & #0b1120 reference tones) -->
+  <rect x="38" y="144" width="154" height="130" rx="3" fill="#FAF8F5" stroke="#DFD9CE" stroke-width="1"/>
+  <rect x="48" y="154" width="134" height="60" rx="2" fill="#0b1120" stroke="#060913" stroke-width="1.2"/>
+  <rect x="55" y="162" width="44" height="9" rx="1" fill="#334155"/>
+  <rect x="55" y="177" width="68" height="7" rx="1" fill="#1e293b"/>
+  <rect x="122" y="189" width="52" height="17" rx="2" fill="#D94E2A" fill-opacity="0.22" stroke="#D94E2A" stroke-width="1.5"/>
+  <text x="48" y="232" fill="#181A1F" font-family="Segoe UI, system-ui, -apple-system, Roboto, sans-serif" font-size="12.5" font-weight="700">UI Viewport Frame</text>
+  <text x="48" y="248" fill="#5D6169" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="10">3 Built-In Presets</text>
+  <text x="48" y="262" fill="#7A7D85" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="10">or Uploaded PNG/JPG</text>
 
   <!-- Input Card 2: NL Goal -->
-  <rect x="42" y="284" width="146" height="138" rx="10" fill="#09111f" stroke="#3b2f63" stroke-width="1.2"/>
-  <rect x="52" y="296" width="126" height="44" rx="6" fill="#16122d" stroke="#a78bfa" stroke-opacity="0.45" stroke-width="1"/>
-  <text x="60" y="314" fill="#c4b5fd" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">"Deploy to Prod</text>
-  <text x="60" y="328" fill="#c4b5fd" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">&amp; confirm modal"</text>
-  <text x="52" y="359" fill="#e2e8f0" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12.5" font-weight="700">NL Instruction</text>
-  <text x="52" y="376" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">Referring Expression</text>
-  <text x="52" y="390" fill="#64748b" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">+ Optional Click Probe</text>
-  <text x="52" y="405" fill="#64748b" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">for Ground Truth IoU</text>
+  <rect x="38" y="288" width="154" height="136" rx="3" fill="#FAF8F5" stroke="#DFD9CE" stroke-width="1"/>
+  <rect x="48" y="298" width="134" height="44" rx="2" fill="#FFFFFF" stroke="#1D5FA7" stroke-width="1"/>
+  <text x="56" y="316" fill="#1D5FA7" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="600">"Deploy to Prod</text>
+  <text x="56" y="331" fill="#1D5FA7" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="600">&amp; confirm modal"</text>
+  <text x="48" y="361" fill="#181A1F" font-family="Segoe UI, system-ui, -apple-system, Roboto, sans-serif" font-size="12.5" font-weight="700">NL Instruction</text>
+  <text x="48" y="378" fill="#5D6169" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="10">Referring Expression</text>
+  <text x="48" y="392" fill="#7A7D85" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="10">+ Click Probe Eval</text>
+  <text x="48" y="406" fill="#7A7D85" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="10">for Ground Truth IoU</text>
 
   <!-- Main OGAV Pipeline Container -->
-  <rect x="226" y="106" width="946" height="332" rx="14" fill="#0a101f" stroke="#1e293b" stroke-width="1.5"/>
-  <text x="246" y="132" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" letter-spacing="1">CLOSED-LOOP VISUAL AGENT ENGINE (OGAV)</text>
+  <rect x="228" y="102" width="948" height="338" rx="4" fill="#FFFFFF" stroke="#DFD9CE" stroke-width="1"/>
+  <rect x="228" y="102" width="948" height="28" fill="#F1EDE6" stroke="#DFD9CE" stroke-width="1"/>
+  <text x="246" y="120" fill="#5D6169" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700" letter-spacing="1">CLOSED-LOOP VISUAL AGENT ENGINE (OGAV)</text>
+  <text x="1158" y="120" text-anchor="end" fill="#7A7D85" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="10">DETERMINISTIC ZERO-KEY OR EPHEMERAL BYOK VLM</text>
 
   <!-- Stage 1: OBSERVE -->
-  <rect x="246" y="148" width="206" height="236" rx="12" fill="url(#observeGrad)" stroke="#38bdf8" stroke-width="1.5"/>
-  <rect x="260" y="162" width="84" height="22" rx="11" fill="#0c4a6e"/>
-  <text x="302" y="177" text-anchor="middle" fill="#7dd3fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">1 · OBSERVE</text>
-  <text x="260" y="206" fill="#f8fafc" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14.5" font-weight="700">Visual Perception</text>
-  <text x="260" y="226" fill="#cbd5e1" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11.5">Captures viewport bitmap,</text>
-  <text x="260" y="242" fill="#cbd5e1" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11.5">salient regions &amp; OCR cues.</text>
-  <rect x="260" y="258" width="178" height="110" rx="8" fill="#071321" stroke="#0369a1" stroke-opacity="0.6" stroke-width="1"/>
-  <text x="270" y="278" fill="#7dd3fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5">• Frame Hash &amp; Dims</text>
-  <text x="270" y="297" fill="#7dd3fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5">• Edge/Contrast Proposals</text>
-  <text x="270" y="316" fill="#7dd3fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5">• Role &amp; Text Priors</text>
-  <text x="270" y="335" fill="#7dd3fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5">• Active Modal Context</text>
-  <text x="270" y="355" fill="#64748b" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">out: observation_frame</text>
+  <rect x="246" y="146" width="206" height="240" rx="3" fill="#FAF8F5" stroke="#DFD9CE" stroke-width="1"/>
+  <rect x="246" y="146" width="206" height="4" fill="#1D5FA7"/>
+  <rect x="260" y="162" width="88" height="22" rx="2" fill="#EBF2FA" stroke="#1D5FA7" stroke-width="1"/>
+  <text x="304" y="177" text-anchor="middle" fill="#1D5FA7" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700">01 OBSERVE</text>
+  <text x="260" y="206" fill="#181A1F" font-family="Segoe UI, system-ui, -apple-system, Roboto, sans-serif" font-size="14" font-weight="700">Visual Perception</text>
+  <text x="260" y="225" fill="#5D6169" font-family="Segoe UI, system-ui, -apple-system, Roboto, sans-serif" font-size="11.5">Captures viewport frame,</text>
+  <text x="260" y="241" fill="#5D6169" font-family="Segoe UI, system-ui, -apple-system, Roboto, sans-serif" font-size="11.5">salient regions &amp; OCR cues.</text>
+  <rect x="260" y="256" width="178" height="114" rx="2" fill="#FFFFFF" stroke="#DFD9CE" stroke-width="1"/>
+  <text x="270" y="276" fill="#181A1F" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="10.2">- Frame Hash &amp; Dims</text>
+  <text x="270" y="295" fill="#181A1F" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="10.2">- Edge/Contrast Blocks</text>
+  <text x="270" y="314" fill="#181A1F" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="10.2">- Role &amp; Text Priors</text>
+  <text x="270" y="333" fill="#181A1F" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="10.2">- Active Modal Z-Order</text>
+  <text x="270" y="357" fill="#1D5FA7" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="600">out: observation_frame</text>
 
   <!-- Stage 2: GROUND -->
-  <rect x="480" y="148" width="206" height="236" rx="12" fill="url(#groundGrad)" stroke="#a78bfa" stroke-width="1.5"/>
-  <rect x="494" y="162" width="84" height="22" rx="11" fill="#3b0764"/>
-  <text x="536" y="177" text-anchor="middle" fill="#ddd6fe" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">2 · GROUND</text>
-  <text x="494" y="206" fill="#f8fafc" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14.5" font-weight="700">BBox Grounding</text>
-  <text x="494" y="226" fill="#cbd5e1" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11.5">Resolves NL intent into</text>
-  <text x="494" y="242" fill="#cbd5e1" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11.5">ranked spatial targets.</text>
-  <rect x="494" y="258" width="178" height="110" rx="8" fill="#0f0c22" stroke="#6d28d9" stroke-opacity="0.65" stroke-width="1"/>
-  <text x="504" y="278" fill="#c4b5fd" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5">• Semantic + Spatial Match</text>
-  <text x="504" y="297" fill="#c4b5fd" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5">• BBox [x1,y1,x2,y2]</text>
-  <text x="504" y="316" fill="#c4b5fd" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5">• Top-K Candidates</text>
-  <text x="504" y="335" fill="#c4b5fd" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5">• Confidence &amp; Center</text>
-  <text x="504" y="355" fill="#64748b" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">out: bbox_norm_1000</text>
+  <rect x="480" y="146" width="206" height="240" rx="3" fill="#FAF8F5" stroke="#D94E2A" stroke-width="1.2"/>
+  <rect x="480" y="146" width="206" height="4" fill="#D94E2A"/>
+  <rect x="494" y="162" width="88" height="22" rx="2" fill="#FCECE7" stroke="#D94E2A" stroke-width="1"/>
+  <text x="538" y="177" text-anchor="middle" fill="#D94E2A" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700">02 GROUND</text>
+  <text x="494" y="206" fill="#181A1F" font-family="Segoe UI, system-ui, -apple-system, Roboto, sans-serif" font-size="14" font-weight="700">BBox Grounding</text>
+  <text x="494" y="225" fill="#5D6169" font-family="Segoe UI, system-ui, -apple-system, Roboto, sans-serif" font-size="11.5">Resolves NL intent into</text>
+  <text x="494" y="241" fill="#5D6169" font-family="Segoe UI, system-ui, -apple-system, Roboto, sans-serif" font-size="11.5">ranked spatial reticles.</text>
+  <rect x="494" y="256" width="178" height="114" rx="2" fill="#FFFFFF" stroke="#DFD9CE" stroke-width="1"/>
+  <text x="504" y="276" fill="#181A1F" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="10.2">- Semantic + Spatial</text>
+  <text x="504" y="295" fill="#181A1F" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="10.2">- BBox [x1,y1,x2,y2]</text>
+  <text x="504" y="314" fill="#181A1F" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="10.2">- Top-K Candidates</text>
+  <text x="504" y="333" fill="#181A1F" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="10.2">- Confidence &amp; Center</text>
+  <text x="504" y="357" fill="#D94E2A" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="600">out: bbox_norm_1000</text>
 
   <!-- Stage 3: ACT -->
-  <rect x="714" y="148" width="206" height="236" rx="12" fill="url(#actGrad)" stroke="#fbbf24" stroke-width="1.5"/>
-  <rect x="728" y="162" width="74" height="22" rx="11" fill="#451a03"/>
-  <text x="765" y="177" text-anchor="middle" fill="#fde68a" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">3 · ACT</text>
-  <text x="728" y="206" fill="#f8fafc" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14.5" font-weight="700">Action Execution</text>
-  <text x="728" y="226" fill="#cbd5e1" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11.5">Dispatches pixel-targeted</text>
-  <text x="728" y="242" fill="#cbd5e1" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11.5">GUI primitives safely.</text>
-  <rect x="728" y="258" width="178" height="110" rx="8" fill="#170f09" stroke="#b45309" stroke-opacity="0.65" stroke-width="1"/>
-  <text x="738" y="278" fill="#fcd34d" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5">• click(cx, cy)</text>
-  <text x="738" y="297" fill="#fcd34d" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5">• type(text) / toggle()</text>
-  <text x="738" y="316" fill="#fcd34d" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5">• Crosshair Trajectory</text>
-  <text x="738" y="335" fill="#fcd34d" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5">• Guardrail Bounds Check</text>
-  <text x="738" y="355" fill="#64748b" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">out: action_receipt</text>
+  <rect x="714" y="146" width="206" height="240" rx="3" fill="#FAF8F5" stroke="#DFD9CE" stroke-width="1"/>
+  <rect x="714" y="146" width="206" height="4" fill="#A6631B"/>
+  <rect x="728" y="162" width="76" height="22" rx="2" fill="#F8EFE4" stroke="#A6631B" stroke-width="1"/>
+  <text x="766" y="177" text-anchor="middle" fill="#A6631B" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700">03 ACT</text>
+  <text x="728" y="206" fill="#181A1F" font-family="Segoe UI, system-ui, -apple-system, Roboto, sans-serif" font-size="14" font-weight="700">Action Execution</text>
+  <text x="728" y="225" fill="#5D6169" font-family="Segoe UI, system-ui, -apple-system, Roboto, sans-serif" font-size="11.5">Dispatches pixel-targeted</text>
+  <text x="728" y="241" fill="#5D6169" font-family="Segoe UI, system-ui, -apple-system, Roboto, sans-serif" font-size="11.5">GUI primitives safely.</text>
+  <rect x="728" y="256" width="178" height="114" rx="2" fill="#FFFFFF" stroke="#DFD9CE" stroke-width="1"/>
+  <text x="738" y="276" fill="#181A1F" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="10.2">- click(cx, cy)</text>
+  <text x="738" y="295" fill="#181A1F" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="10.2">- type(text) / toggle()</text>
+  <text x="738" y="314" fill="#181A1F" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="10.2">- Optical Crosshair Lock</text>
+  <text x="738" y="333" fill="#181A1F" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="10.2">- Guardrail Bounds Check</text>
+  <text x="738" y="357" fill="#A6631B" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="600">out: action_receipt</text>
 
   <!-- Stage 4: VERIFY -->
-  <rect x="948" y="148" width="206" height="236" rx="12" fill="url(#verifyGrad)" stroke="#34d399" stroke-width="1.5"/>
-  <rect x="962" y="162" width="84" height="22" rx="11" fill="#064e3b"/>
-  <text x="1004" y="177" text-anchor="middle" fill="#a7f3d0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">4 · VERIFY</text>
-  <text x="962" y="206" fill="#f8fafc" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14.5" font-weight="700">Visual Verification</text>
-  <text x="962" y="226" fill="#cbd5e1" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11.5">Confirms post-action UI</text>
-  <text x="962" y="242" fill="#cbd5e1" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11.5">transition &amp; hit metrics.</text>
-  <rect x="962" y="258" width="178" height="110" rx="8" fill="#071714" stroke="#047857" stroke-opacity="0.7" stroke-width="1"/>
-  <text x="972" y="278" fill="#6ee7b7" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5">• Frame Delta / State Diff</text>
-  <text x="972" y="297" fill="#6ee7b7" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5">• IoU &amp; Hit@1 Scoring</text>
-  <text x="972" y="316" fill="#6ee7b7" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5">• Assertion Pass / Retry</text>
-  <text x="972" y="335" fill="#6ee7b7" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5">• Trace Commit</text>
-  <text x="972" y="355" fill="#64748b" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">out: verified_step_log</text>
+  <rect x="948" y="146" width="206" height="240" rx="3" fill="#FAF8F5" stroke="#DFD9CE" stroke-width="1"/>
+  <rect x="948" y="146" width="206" height="4" fill="#1F7A53"/>
+  <rect x="962" y="162" width="88" height="22" rx="2" fill="#E8F4EE" stroke="#1F7A53" stroke-width="1"/>
+  <text x="1006" y="177" text-anchor="middle" fill="#1F7A53" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700">04 VERIFY</text>
+  <text x="962" y="206" fill="#181A1F" font-family="Segoe UI, system-ui, -apple-system, Roboto, sans-serif" font-size="14" font-weight="700">Visual Verification</text>
+  <text x="962" y="225" fill="#5D6169" font-family="Segoe UI, system-ui, -apple-system, Roboto, sans-serif" font-size="11.5">Confirms post-action UI</text>
+  <text x="962" y="241" fill="#5D6169" font-family="Segoe UI, system-ui, -apple-system, Roboto, sans-serif" font-size="11.5">transition &amp; hit metrics.</text>
+  <rect x="962" y="256" width="178" height="114" rx="2" fill="#FFFFFF" stroke="#DFD9CE" stroke-width="1"/>
+  <text x="972" y="276" fill="#181A1F" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="10.2">- Frame Delta State Diff</text>
+  <text x="972" y="295" fill="#181A1F" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="10.2">- IoU &amp; Hit@1 Scoring</text>
+  <text x="972" y="314" fill="#181A1F" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="10.2">- Assertion Pass / Retry</text>
+  <text x="972" y="333" fill="#181A1F" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="10.2">- Trace Commit</text>
+  <text x="972" y="357" fill="#1F7A53" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="600">out: verified_step_log</text>
 
   <!-- Pipeline Arrows -->
-  <line x1="202" y1="266" x2="243" y2="266" stroke="#38bdf8" stroke-width="2.2" marker-end="url(#arrowCyan)"/>
-  <line x1="452" y1="266" x2="477" y2="266" stroke="#a78bfa" stroke-width="2.2" marker-end="url(#arrowViolet)"/>
-  <line x1="686" y1="266" x2="711" y2="266" stroke="#fbbf24" stroke-width="2.2" marker-end="url(#arrowAmber)"/>
-  <line x1="920" y1="266" x2="945" y2="266" stroke="#34d399" stroke-width="2.2" marker-end="url(#arrowEmerald)"/>
+  <line x1="206" y1="266" x2="242" y2="266" stroke="#1D5FA7" stroke-width="2" marker-end="url(#arrowCobalt)"/>
+  <line x1="452" y1="266" x2="476" y2="266" stroke="#D94E2A" stroke-width="2" marker-end="url(#arrowVermilion)"/>
+  <line x1="686" y1="266" x2="710" y2="266" stroke="#A6631B" stroke-width="2" marker-end="url(#arrowOchre)"/>
+  <line x1="920" y1="266" x2="944" y2="266" stroke="#1F7A53" stroke-width="2" marker-end="url(#arrowSage)"/>
 
   <!-- Closed-Loop Feedback Arrow (Verify -> Observe) -->
-  <path d="M 1051 384 L 1051 414 L 349 414 L 349 387" fill="none" stroke="#34d399" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#arrowEmerald)"/>
-  <rect x="572" y="401" width="256" height="24" rx="12" fill="#062820" stroke="#34d399" stroke-opacity="0.6" stroke-width="1"/>
-  <text x="700" y="417" text-anchor="middle" fill="#6ee7b7" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5">Closed-Loop Next Step / Self-Correction Retry</text>
+  <path d="M 1051 386 L 1051 416 L 349 416 L 349 389" fill="none" stroke="#1F7A53" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrowSage)"/>
+  <rect x="562" y="404" width="276" height="22" rx="2" fill="#E8F4EE" stroke="#1F7A53" stroke-width="1"/>
+  <text x="700" y="419" text-anchor="middle" fill="#1F7A53" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="10.2" font-weight="600">Closed-Loop Next Step / Self-Correction Retry</text>
 
   <!-- Bottom Telemetry & Evaluation Bus -->
-  <rect x="28" y="462" width="1144" height="134" rx="14" fill="url(#busGrad)" stroke="#334155" stroke-width="1.5"/>
-  <text x="48" y="488" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" letter-spacing="1">EVALUATION HARNESS, TRACE TELEMETRY &amp; ZERO-BACKEND STATIC DELIVERY</text>
+  <rect x="24" y="462" width="1152" height="134" rx="4" fill="#FFFFFF" stroke="#DFD9CE" stroke-width="1"/>
+  <rect x="24" y="462" width="1152" height="26" fill="#F1EDE6" stroke="#DFD9CE" stroke-width="1"/>
+  <text x="42" y="479" fill="#5D6169" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700" letter-spacing="1">EVALUATION HARNESS, TRACE TELEMETRY &amp; STATIC DELIVERY</text>
 
   <!-- Bottom Card 1 -->
-  <rect x="48" y="502" width="346" height="78" rx="10" fill="#0a1222" stroke="#1e3a5f" stroke-width="1.2"/>
-  <text x="64" y="524" fill="#38bdf8" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="700">Interactive Click-to-Test Sandbox</text>
-  <text x="64" y="544" fill="#cbd5e1" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11.5">Click any UI target to compare human ground-truth</text>
-  <text x="64" y="561" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5">point vs predicted bbox (IoU, Hit@1, px error)</text>
+  <rect x="42" y="502" width="352" height="78" rx="3" fill="#FAF8F5" stroke="#DFD9CE" stroke-width="1"/>
+  <rect x="42" y="502" width="3" height="78" fill="#D94E2A"/>
+  <text x="58" y="524" fill="#181A1F" font-family="Segoe UI, system-ui, -apple-system, Roboto, sans-serif" font-size="13" font-weight="700">Interactive Click-to-Test Probe</text>
+  <text x="58" y="544" fill="#5D6169" font-family="Segoe UI, system-ui, -apple-system, Roboto, sans-serif" font-size="11.5">Click any UI target to compare ground-truth point</text>
+  <text x="58" y="562" fill="#D94E2A" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="10.2">vs predicted bbox (Hit@1, IoU, norm center error)</text>
 
   <!-- Bottom Card 2 -->
-  <rect x="424" y="502" width="352" height="78" rx="10" fill="#0a1222" stroke="#3b2f63" stroke-width="1.2"/>
-  <text x="440" y="524" fill="#c4b5fd" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="700">OGAV Structured Execution Inspector</text>
-  <text x="440" y="544" fill="#cbd5e1" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11.5">Step-by-step phase logs with latency, confidence,</text>
-  <text x="440" y="561" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5">candidate boxes &amp; verifiable state transitions</text>
+  <rect x="424" y="502" width="352" height="78" rx="3" fill="#FAF8F5" stroke="#DFD9CE" stroke-width="1"/>
+  <rect x="424" y="502" width="3" height="78" fill="#1D5FA7"/>
+  <text x="440" y="524" fill="#181A1F" font-family="Segoe UI, system-ui, -apple-system, Roboto, sans-serif" font-size="13" font-weight="700">OGAV Structured Execution Inspector</text>
+  <text x="440" y="544" fill="#5D6169" font-family="Segoe UI, system-ui, -apple-system, Roboto, sans-serif" font-size="11.5">Step-by-step phase logs with latency, confidence,</text>
+  <text x="440" y="562" fill="#1D5FA7" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="10.2">Top-K candidate boxes &amp; verifiable state diffs</text>
 
   <!-- Bottom Card 3 -->
-  <rect x="806" y="502" width="346" height="78" rx="10" fill="#0a1222" stroke="#065f46" stroke-width="1.2"/>
-  <text x="822" y="524" fill="#6ee7b7" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="700">Grounding Eval JSON &amp; GitHub Pages</text>
-  <text x="822" y="544" fill="#cbd5e1" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11.5">100% browser-side, zero backend, relative paths.</text>
-  <text x="822" y="561" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5">Export schema: visionpsy.grounding_eval.v1</text>
+  <rect x="806" y="502" width="352" height="78" rx="3" fill="#FAF8F5" stroke="#DFD9CE" stroke-width="1"/>
+  <rect x="806" y="502" width="3" height="78" fill="#1F7A53"/>
+  <text x="822" y="524" fill="#181A1F" font-family="Segoe UI, system-ui, -apple-system, Roboto, sans-serif" font-size="13" font-weight="700">Grounding Eval JSON &amp; GitHub Pages</text>
+  <text x="822" y="544" fill="#5D6169" font-family="Segoe UI, system-ui, -apple-system, Roboto, sans-serif" font-size="11.5">100% browser-side, zero backend, relative paths.</text>
+  <text x="822" y="562" fill="#1F7A53" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="10.2">Export schema: visionpsy.grounding_eval.v1</text>
 
   <!-- Vertical Connectors to Bus -->
-  <line x1="583" y1="438" x2="583" y2="459" stroke="#64748b" stroke-width="1.8" marker-end="url(#arrowSlate)"/>
-  <line x1="1051" y1="438" x2="1051" y2="459" stroke="#34d399" stroke-width="1.8" marker-end="url(#arrowEmerald)"/>
+  <line x1="583" y1="440" x2="583" y2="459" stroke="#5D6169" stroke-width="1.6" marker-end="url(#arrowInk)"/>
+  <line x1="1051" y1="440" x2="1051" y2="459" stroke="#1F7A53" stroke-width="1.6" marker-end="url(#arrowSage)"/>
 </svg>

@@ -209,9 +209,30 @@ def write_results_md(rows: List[Dict], out_path: Path) -> None:
 
 
 if __name__ == "__main__":
+    import argparse
+
+    ap = argparse.ArgumentParser(description="VisionPsy Track 02 deterministic layout invariance benchmark.")
+    ap.add_argument(
+        "--write-results-md",
+        action="store_true",
+        help="Optionally write the lightweight symbolic Track 02 table to RESULTS.md.",
+    )
+    args = ap.parse_args()
+
     rows = run_track02_suite()
     repo_root = Path(__file__).resolve().parent.parent
     out_md = repo_root / "RESULTS.md"
-    write_results_md(rows, out_md)
-    print(json.dumps({"passed": sum(r["passed"] for r in rows), "total": len(rows), "out": str(out_md)}, indent=2))
+    if args.write_results_md:
+        write_results_md(rows, out_md)
+    print(
+        json.dumps(
+            {
+                "passed": sum(r["passed"] for r in rows),
+                "total": len(rows),
+                "wrote_results_md": bool(args.write_results_md),
+                "results": rows,
+            },
+            indent=2,
+        )
+    )
     assert all(r["passed"] for r in rows), "One or more Track 02 cases failed!"

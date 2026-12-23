@@ -213,143 +213,147 @@
       },
       render(ctx, state) {
         // Window Frame
-        drawWindowChrome(ctx, "VisionCloud Console — app.visioncloud.dev/releases", "#0b1324");
+        drawWindowChrome(ctx, "VisionCloud Console — app.visioncloud.dev/releases", "#FAF8F5");
 
         // Left Sidebar
-        ctx.fillStyle = "#080f1e";
+        ctx.fillStyle = "#F1EDE6";
         ctx.fillRect(0, 48, 224, LOGICAL_HEIGHT - 48);
-        ctx.strokeStyle = "#1e293b";
+        ctx.strokeStyle = "#DFD9CE";
+        ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.moveTo(224, 48);
         ctx.lineTo(224, LOGICAL_HEIGHT);
         ctx.stroke();
 
-        ctx.fillStyle = "#38bdf8";
-        ctx.font = "700 15px ui-sans-serif, system-ui, sans-serif";
-        ctx.fillText("VISIONCLOUD", 28, 86);
-        ctx.fillStyle = "#64748b";
-        ctx.font = "600 11px ui-monospace, monospace";
-        ctx.fillText("AGENT INFRASTRUCTURE", 28, 104);
+        ctx.fillStyle = "#181A1F";
+        ctx.font = "700 14.5px 'Segoe UI', system-ui, sans-serif";
+        ctx.fillText("VISIONCLOUD", 28, 84);
+        ctx.fillStyle = "#5D6169";
+        ctx.font = "600 10.5px Consolas, 'Courier New', monospace";
+        ctx.fillText("AGENT INFRASTRUCTURE", 28, 102);
 
         const navItems = ["Overview", "Deployments", "Model Grounding", "Telemetry Logs", "Safety Policies"];
         navItems.forEach((label, idx) => {
           const y = 132 + idx * 44;
           const active = idx === 1;
-          roundRect(ctx, 20, y, 188, 36, 8, active ? "#172554" : "transparent", active ? "#38bdf8" : "transparent");
-          ctx.fillStyle = active ? "#e0f2fe" : "#94a3b8";
-          ctx.font = active ? "700 13px ui-sans-serif, system-ui, sans-serif" : "500 13px ui-sans-serif, system-ui, sans-serif";
+          roundRect(ctx, 20, y, 188, 36, 4, active ? "#FFFFFF" : "transparent", active ? "#1D5FA7" : "transparent");
+          if (active) {
+            ctx.fillStyle = "#1D5FA7";
+            ctx.fillRect(20, y, 3, 36);
+          }
+          ctx.fillStyle = active ? "#181A1F" : "#5D6169";
+          ctx.font = active ? "700 13px 'Segoe UI', system-ui, sans-serif" : "500 13px 'Segoe UI', system-ui, sans-serif";
           ctx.fillText(label, 34, y + 23);
         });
 
         // Header Bar inside Content
-        roundRect(ctx, 254, 84, 96, 34, 8, state.env === "Staging" ? "#1e293b" : "#0f172a", state.env === "Staging" ? "#38bdf8" : "#1e293b");
-        ctx.fillStyle = state.env === "Staging" ? "#f8fafc" : "#94a3b8";
-        ctx.font = "600 12.5px ui-sans-serif, system-ui, sans-serif";
+        roundRect(ctx, 254, 84, 96, 34, 4, state.env === "Staging" ? "#FFFFFF" : "#F1EDE6", state.env === "Staging" ? "#181A1F" : "#DFD9CE");
+        ctx.fillStyle = state.env === "Staging" ? "#181A1F" : "#5D6169";
+        ctx.font = "600 12.5px 'Segoe UI', system-ui, sans-serif";
         ctx.fillText("Staging", 278, 106);
 
-        roundRect(ctx, 358, 84, 112, 34, 8, state.env === "Production" ? "#1e293b" : "#0f172a", state.env === "Production" ? "#38bdf8" : "#1e293b");
-        ctx.fillStyle = state.env === "Production" ? "#f8fafc" : "#94a3b8";
+        roundRect(ctx, 358, 84, 112, 34, 4, state.env === "Production" ? "#FFFFFF" : "#F1EDE6", state.env === "Production" ? "#181A1F" : "#DFD9CE");
+        ctx.fillStyle = state.env === "Production" ? "#181A1F" : "#5D6169";
         ctx.fillText("Production", 381, 106);
 
         // Region Selector
-        roundRect(ctx, 646, 84, 158, 34, 8, "#0f172a", "#334155");
-        ctx.fillStyle = "#cbd5e1";
-        ctx.font = "500 12px ui-monospace, monospace";
-        ctx.fillText("Region: " + state.activeRegion + " ▾", 658, 105);
+        roundRect(ctx, 646, 84, 158, 34, 4, "#FFFFFF", "#C5BDB0");
+        ctx.fillStyle = "#181A1F";
+        ctx.font = "600 11.5px Consolas, 'Courier New', monospace";
+        ctx.fillText("Region: " + state.activeRegion + " v", 658, 105);
 
         // Deploy CTA
-        roundRect(ctx, 816, 82, 156, 38, 9, state.deployed ? "#059669" : "#2563eb", state.deployed ? "#34d399" : "#60a5fa");
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "700 12.5px ui-sans-serif, system-ui, sans-serif";
-        ctx.fillText(state.deployed ? "✓ Deployed Live" : "Deploy to Production", 830, 106);
+        roundRect(ctx, 816, 82, 156, 38, 4, state.deployed ? "#1F7A53" : "#1D5FA7", state.deployed ? "#1F7A53" : "#1D5FA7");
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = "700 12.5px 'Segoe UI', system-ui, sans-serif";
+        ctx.fillText(state.deployed ? "OK · Deployed Live" : "Deploy to Production", 830, 106);
 
         // KPI Cards Row
         const kpis = [
-          { title: "P95 GROUNDING LATENCY", val: "42 ms", sub: "-11% vs baseline", color: "#38bdf8" },
-          { title: "SCREENSPOT HIT@1", val: "94.6%", sub: "Visual BBox lock-on", color: "#34d399" },
-          { title: "ACTIVE RELEASE", val: state.version, sub: state.deployed ? "Live in " + state.activeRegion : "Ready for rollout", color: state.deployed ? "#34d399" : "#fbbf24" }
+          { title: "P95 GROUNDING LATENCY", val: "42 ms", sub: "-11% vs baseline", color: "#1D5FA7" },
+          { title: "SCREENSPOT HIT@1", val: "94.6%", sub: "Visual BBox lock-on", color: "#1F7A53" },
+          { title: "ACTIVE RELEASE", val: state.version, sub: state.deployed ? "Live in " + state.activeRegion : "Ready for rollout", color: state.deployed ? "#1F7A53" : "#A6631B" }
         ];
         kpis.forEach((k, i) => {
           const x = 254 + i * 244;
-          roundRect(ctx, x, 146, 228, 112, 12, "#0f172a", "#1e293b");
-          ctx.fillStyle = "#94a3b8";
-          ctx.font = "700 10.5px ui-monospace, monospace";
+          roundRect(ctx, x, 146, 228, 112, 4, "#FFFFFF", "#DFD9CE");
+          ctx.fillStyle = "#5D6169";
+          ctx.font = "700 10px Consolas, 'Courier New', monospace";
           ctx.fillText(k.title, x + 16, 174);
           ctx.fillStyle = k.color;
-          ctx.font = "700 26px ui-monospace, monospace";
+          ctx.font = "700 25px Consolas, 'Courier New', monospace";
           ctx.fillText(k.val, x + 16, 214);
-          ctx.fillStyle = "#64748b";
-          ctx.font = "500 12px ui-sans-serif, system-ui, sans-serif";
+          ctx.fillStyle = "#5D6169";
+          ctx.font = "500 12px 'Segoe UI', system-ui, sans-serif";
           ctx.fillText(k.sub, x + 16, 239);
         });
 
         // Rollout Settings Card
-        roundRect(ctx, 254, 282, 718, 102, 12, "#0f172a", "#1e293b");
-        ctx.fillStyle = "#f8fafc";
-        ctx.font = "700 15px ui-sans-serif, system-ui, sans-serif";
+        roundRect(ctx, 254, 282, 718, 102, 4, "#FFFFFF", "#DFD9CE");
+        ctx.fillStyle = "#181A1F";
+        ctx.font = "700 15px 'Segoe UI', system-ui, sans-serif";
         ctx.fillText("Vision Canary Progressive Rollout", 274, 316);
-        ctx.fillStyle = "#94a3b8";
-        ctx.font = "400 12.5px ui-sans-serif, system-ui, sans-serif";
+        ctx.fillStyle = "#5D6169";
+        ctx.font = "400 12.5px 'Segoe UI', system-ui, sans-serif";
         ctx.fillText("Route 10% of GUI grounding traffic through post-action visual verifier before full cutover.", 274, 340);
-        ctx.fillStyle = state.canaryEnabled ? "#34d399" : "#fbbf24";
-        ctx.font = "600 11.5px ui-monospace, monospace";
+        ctx.fillStyle = state.canaryEnabled ? "#1F7A53" : "#A6631B";
+        ctx.font = "700 11px Consolas, 'Courier New', monospace";
         ctx.fillText(state.canaryEnabled ? "STATUS: CANARY ENABLED (10% TRAFFIC)" : "STATUS: CANARY DISABLED", 274, 365);
 
         // Toggle Switch
-        roundRect(ctx, 882, 316, 64, 32, 16, state.canaryEnabled ? "#059669" : "#1e293b", state.canaryEnabled ? "#34d399" : "#475569");
-        ctx.beginPath();
-        ctx.arc(state.canaryEnabled ? 930 : 898, 332, 11, 0, Math.PI * 2);
-        ctx.fillStyle = "#f8fafc";
-        ctx.fill();
+        roundRect(ctx, 882, 316, 64, 32, 4, state.canaryEnabled ? "#1F7A53" : "#E7E1D6", state.canaryEnabled ? "#1F7A53" : "#C5BDB0");
+        roundRect(ctx, state.canaryEnabled ? 916 : 886, 320, 26, 24, 2, "#FFFFFF", state.canaryEnabled ? "#1F7A53" : "#9A9488");
 
         // Pipeline Status List
-        roundRect(ctx, 254, 404, 718, 184, 12, "#0f172a", "#1e293b");
-        ctx.fillStyle = "#cbd5e1";
-        ctx.font = "700 13px ui-sans-serif, system-ui, sans-serif";
+        roundRect(ctx, 254, 404, 718, 184, 4, "#FFFFFF", "#DFD9CE");
+        ctx.fillStyle = "#181A1F";
+        ctx.font = "700 13px 'Segoe UI', system-ui, sans-serif";
         ctx.fillText("Recent Verification Checkpoints", 274, 434);
         const rows = [
-          ["#4091", "Observe-Ground-Act-Verify Smoke Suite", "PASSED · IoU 0.91", "#34d399"],
-          ["#4092", "Modal Overlap & Z-Index Guardrail", "PASSED · 18/18", "#34d399"],
-          ["#4093", "Production Cutover Verification", state.deployed ? "VERIFIED LIVE" : "PENDING DEPLOY", state.deployed ? "#34d399" : "#fbbf24"]
+          ["#4091", "Observe-Ground-Act-Verify Smoke Suite", "PASSED · IoU 0.91", "#1F7A53"],
+          ["#4092", "Modal Overlap & Z-Index Guardrail", "PASSED · 18/18", "#1F7A53"],
+          ["#4093", "Production Cutover Verification", state.deployed ? "VERIFIED LIVE" : "PENDING DEPLOY", state.deployed ? "#1F7A53" : "#A6631B"]
         ];
         rows.forEach((r, idx) => {
           const ry = 456 + idx * 42;
-          roundRect(ctx, 272, ry, 682, 34, 7, "#09101f", "#1e293b");
-          ctx.fillStyle = "#64748b";
-          ctx.font = "600 12px ui-monospace, monospace";
+          roundRect(ctx, 272, ry, 682, 34, 3, "#FAF8F5", "#DFD9CE");
+          ctx.fillStyle = "#5D6169";
+          ctx.font = "600 11.5px Consolas, 'Courier New', monospace";
           ctx.fillText(r[0], 286, ry + 21);
-          ctx.fillStyle = "#e2e8f0";
-          ctx.font = "500 12.5px ui-sans-serif, system-ui, sans-serif";
+          ctx.fillStyle = "#181A1F";
+          ctx.font = "500 12.5px 'Segoe UI', system-ui, sans-serif";
           ctx.fillText(r[1], 348, ry + 21);
           ctx.fillStyle = r[3];
-          ctx.font = "700 11.5px ui-monospace, monospace";
+          ctx.font = "700 11px Consolas, 'Courier New', monospace";
           ctx.fillText(r[2], 782, ry + 21);
         });
 
         // Confirmation Modal Overlay
         if (state.modalOpen) {
-          ctx.fillStyle = "rgba(2, 6, 23, 0.72)";
+          ctx.fillStyle = "rgba(24, 26, 31, 0.52)";
           ctx.fillRect(0, 48, LOGICAL_WIDTH, LOGICAL_HEIGHT - 48);
-          roundRect(ctx, 290, 198, 496, 236, 16, "#0f172a", "#38bdf8");
-          ctx.fillStyle = "#38bdf8";
-          ctx.font = "700 11px ui-monospace, monospace";
+          roundRect(ctx, 290, 198, 496, 236, 4, "#FFFFFF", "#181A1F");
+          ctx.fillStyle = "#D94E2A";
+          ctx.fillRect(290, 198, 496, 4);
+          ctx.fillStyle = "#D94E2A";
+          ctx.font = "700 10.5px Consolas, 'Courier New', monospace";
           ctx.fillText("CONFIRM PRODUCTION DEPLOYMENT", 318, 232);
-          ctx.fillStyle = "#f8fafc";
-          ctx.font = "700 19px ui-sans-serif, system-ui, sans-serif";
+          ctx.fillStyle = "#181A1F";
+          ctx.font = "700 19px 'Segoe UI', system-ui, sans-serif";
           ctx.fillText("Deploy VisionPsy v2.4.1 to Production?", 318, 266);
-          ctx.fillStyle = "#94a3b8";
-          ctx.font = "400 13px ui-sans-serif, system-ui, sans-serif";
+          ctx.fillStyle = "#5D6169";
+          ctx.font = "400 13px 'Segoe UI', system-ui, sans-serif";
           ctx.fillText("Target region: " + state.activeRegion + " · Canary: " + (state.canaryEnabled ? "ON" : "OFF"), 318, 298);
           ctx.fillText("Visual verifier will assert live health badge post-click.", 318, 322);
 
-          roundRect(ctx, 486, 374, 114, 38, 8, "#1e293b", "#475569");
-          ctx.fillStyle = "#cbd5e1";
-          ctx.font = "600 13px ui-sans-serif, system-ui, sans-serif";
+          roundRect(ctx, 486, 374, 114, 38, 4, "#F1EDE6", "#C5BDB0");
+          ctx.fillStyle = "#181A1F";
+          ctx.font = "600 13px 'Segoe UI', system-ui, sans-serif";
           ctx.fillText("Cancel", 521, 398);
 
-          roundRect(ctx, 612, 374, 154, 38, 8, "#059669", "#34d399");
-          ctx.fillStyle = "#ffffff";
-          ctx.font = "700 13px ui-sans-serif, system-ui, sans-serif";
+          roundRect(ctx, 612, 374, 154, 38, 4, "#1F7A53", "#1F7A53");
+          ctx.fillStyle = "#FFFFFF";
+          ctx.font = "700 13px 'Segoe UI', system-ui, sans-serif";
           ctx.fillText("Confirm Release", 636, 398);
         }
       }
@@ -446,73 +450,73 @@
         ];
       },
       render(ctx, state) {
-        drawWindowChrome(ctx, "NovaGear Store — shop.novagear.io/checkout", "#0b1120");
+        drawWindowChrome(ctx, "NovaGear Store — shop.novagear.io/checkout", "#FAF8F5");
 
         // Store Nav
-        ctx.fillStyle = "#f8fafc";
-        ctx.font = "700 18px ui-sans-serif, system-ui, sans-serif";
+        ctx.fillStyle = "#181A1F";
+        ctx.font = "700 17px 'Segoe UI', system-ui, sans-serif";
         ctx.fillText("NOVAGEAR", 68, 96);
-        ctx.fillStyle = "#38bdf8";
-        ctx.font = "600 12px ui-monospace, monospace";
+        ctx.fillStyle = "#1D5FA7";
+        ctx.font = "600 11.5px Consolas, 'Courier New', monospace";
         ctx.fillText("SECURE CHECKOUT · STEP 2 OF 2", 184, 95);
 
         // Left Column: Cart & Shipping
-        roundRect(ctx, 48, 122, 526, 452, 14, "#0f172a", "#1e293b");
-        ctx.fillStyle = "#94a3b8";
-        ctx.font = "700 11px ui-monospace, monospace";
+        roundRect(ctx, 48, 122, 526, 452, 4, "#FFFFFF", "#DFD9CE");
+        ctx.fillStyle = "#5D6169";
+        ctx.font = "700 10.5px Consolas, 'Courier New', monospace";
         ctx.fillText("CART ITEMS (1)", 68, 148);
 
-        roundRect(ctx, 68, 158, 486, 112, 10, "#09101f", "#1e293b");
-        roundRect(ctx, 84, 174, 80, 80, 10, "#172554", "#38bdf8");
-        ctx.fillStyle = "#7dd3fc";
-        ctx.font = "700 12px ui-monospace, monospace";
-        ctx.fillText("CAM-4K", 98, 218);
+        roundRect(ctx, 68, 158, 486, 112, 4, "#FAF8F5", "#DFD9CE");
+        roundRect(ctx, 84, 174, 80, 80, 4, "#181A1F", "#181A1F");
+        ctx.fillStyle = "#FAF8F5";
+        ctx.font = "700 11.5px Consolas, 'Courier New', monospace";
+        ctx.fillText("CAM-4K", 99, 218);
 
-        ctx.fillStyle = "#f8fafc";
-        ctx.font = "700 15px ui-sans-serif, system-ui, sans-serif";
+        ctx.fillStyle = "#181A1F";
+        ctx.font = "700 15px 'Segoe UI', system-ui, sans-serif";
         ctx.fillText("VisionCam Edge AI DevKit", 182, 198);
-        ctx.fillStyle = "#94a3b8";
-        ctx.font = "400 12.5px ui-sans-serif, system-ui, sans-serif";
-        ctx.fillText("120fps RGB-D sensor · USB-C · Matte Obsidian", 182, 221);
-        ctx.fillStyle = "#38bdf8";
-        ctx.font = "700 15px ui-monospace, monospace";
+        ctx.fillStyle = "#5D6169";
+        ctx.font = "400 12.5px 'Segoe UI', system-ui, sans-serif";
+        ctx.fillText("120fps RGB-D sensor · USB-C · Anodized Graphite", 182, 221);
+        ctx.fillStyle = "#1D5FA7";
+        ctx.font = "700 15px Consolas, 'Courier New', monospace";
         ctx.fillText("$249.00", 182, 248);
 
         // Shipping Options
-        ctx.fillStyle = "#94a3b8";
-        ctx.font = "700 11px ui-monospace, monospace";
+        ctx.fillStyle = "#5D6169";
+        ctx.font = "700 10.5px Consolas, 'Courier New', monospace";
         ctx.fillText("DELIVERY METHOD", 68, 306);
 
-        roundRect(ctx, 68, 322, 486, 52, 10, "#09101f", "#1e293b");
-        ctx.fillStyle = "#e2e8f0";
-        ctx.font = "600 13px ui-sans-serif, system-ui, sans-serif";
-        ctx.fillText("Standard Ground Shipping (3–5 days) — Free", 90, 353);
+        roundRect(ctx, 68, 322, 486, 52, 4, "#FAF8F5", "#DFD9CE");
+        ctx.fillStyle = "#181A1F";
+        ctx.font = "600 13px 'Segoe UI', system-ui, sans-serif";
+        ctx.fillText("Standard Ground Shipping (3-5 days) — Free", 90, 353);
 
-        roundRect(ctx, 68, 392, 280, 46, 10, state.expressShipping ? "#172554" : "#09101f", state.expressShipping ? "#38bdf8" : "#334155");
-        roundRect(ctx, 84, 405, 20, 20, 4, state.expressShipping ? "#0284c7" : "#0b1120", "#38bdf8");
+        roundRect(ctx, 68, 392, 280, 46, 4, state.expressShipping ? "#EBF2FA" : "#FFFFFF", state.expressShipping ? "#1D5FA7" : "#C5BDB0");
+        roundRect(ctx, 84, 405, 20, 20, 2, state.expressShipping ? "#1D5FA7" : "#FFFFFF", "#1D5FA7");
         if (state.expressShipping) {
-          ctx.fillStyle = "#ffffff";
-          ctx.font = "700 13px ui-sans-serif, system-ui, sans-serif";
-          ctx.fillText("✓", 89, 420);
+          ctx.fillStyle = "#FFFFFF";
+          ctx.font = "700 12px Consolas, 'Courier New', monospace";
+          ctx.fillText("X", 90, 419);
         }
-        ctx.fillStyle = "#f8fafc";
-        ctx.font = "600 13px ui-sans-serif, system-ui, sans-serif";
+        ctx.fillStyle = "#181A1F";
+        ctx.font = "600 13px 'Segoe UI', system-ui, sans-serif";
         ctx.fillText("Express Air Shipping (+$18.00)", 114, 420);
 
         if (state.orderPlaced) {
-          roundRect(ctx, 68, 468, 486, 84, 10, "#062820", "#34d399");
-          ctx.fillStyle = "#34d399";
-          ctx.font = "700 15px ui-sans-serif, system-ui, sans-serif";
-          ctx.fillText("✓ Order #VP-88412 Confirmed!", 88, 502);
-          ctx.fillStyle = "#a7f3d0";
-          ctx.font = "500 12.5px ui-monospace, monospace";
+          roundRect(ctx, 68, 468, 486, 84, 4, "#E8F4EE", "#1F7A53");
+          ctx.fillStyle = "#1F7A53";
+          ctx.font = "700 15px 'Segoe UI', system-ui, sans-serif";
+          ctx.fillText("OK · Order #VP-88412 Confirmed", 88, 502);
+          ctx.fillStyle = "#181A1F";
+          ctx.font = "500 12px Consolas, 'Courier New', monospace";
           ctx.fillText("Visual state verified · Confirmation receipt generated", 88, 530);
         }
 
         // Right Column: Order Summary
-        roundRect(ctx, 594, 122, 372, 452, 14, "#0f172a", "#1e293b");
-        ctx.fillStyle = "#f8fafc";
-        ctx.font = "700 16px ui-sans-serif, system-ui, sans-serif";
+        roundRect(ctx, 594, 122, 372, 452, 4, "#FFFFFF", "#DFD9CE");
+        ctx.fillStyle = "#181A1F";
+        ctx.font = "700 16px 'Segoe UI', system-ui, sans-serif";
         ctx.fillText("Order Summary", 616, 158);
 
         const subtotal = 249.0;
@@ -520,55 +524,55 @@
         const shipping = state.expressShipping ? 18.0 : 0;
         const total = subtotal - discount + shipping;
 
-        ctx.fillStyle = "#94a3b8";
-        ctx.font = "500 13px ui-sans-serif, system-ui, sans-serif";
+        ctx.fillStyle = "#5D6169";
+        ctx.font = "500 13px 'Segoe UI', system-ui, sans-serif";
         ctx.fillText("Subtotal", 616, 194);
         ctx.fillText("Shipping", 616, 222);
         ctx.fillText("Promo Discount", 616, 250);
 
-        ctx.fillStyle = "#e2e8f0";
-        ctx.font = "600 13px ui-monospace, monospace";
+        ctx.fillStyle = "#181A1F";
+        ctx.font = "600 13px Consolas, 'Courier New', monospace";
         ctx.fillText("$" + subtotal.toFixed(2), 866, 194);
         ctx.fillText(shipping > 0 ? "$" + shipping.toFixed(2) : "$0.00", 866, 222);
-        ctx.fillStyle = discount > 0 ? "#34d399" : "#64748b";
+        ctx.fillStyle = discount > 0 ? "#1F7A53" : "#787B83";
         ctx.fillText(discount > 0 ? "-$" + discount.toFixed(2) : "$0.00", 856, 250);
 
         // Promo Input + Apply
-        roundRect(ctx, 616, 274, 224, 40, 8, "#070c18", state.promoText ? "#38bdf8" : "#334155");
-        ctx.fillStyle = state.promoText ? "#f8fafc" : "#64748b";
-        ctx.font = "600 13px ui-monospace, monospace";
+        roundRect(ctx, 616, 274, 224, 40, 4, "#FAF8F5", state.promoText ? "#1D5FA7" : "#C5BDB0");
+        ctx.fillStyle = state.promoText ? "#181A1F" : "#787B83";
+        ctx.font = "600 13px Consolas, 'Courier New', monospace";
         ctx.fillText(state.promoText || "Enter promo code...", 630, 299);
 
-        roundRect(ctx, 850, 274, 94, 40, 8, state.promoApplied ? "#059669" : "#6d28d9", state.promoApplied ? "#34d399" : "#a78bfa");
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "700 13px ui-sans-serif, system-ui, sans-serif";
+        roundRect(ctx, 850, 274, 94, 40, 4, state.promoApplied ? "#1F7A53" : "#181A1F", state.promoApplied ? "#1F7A53" : "#181A1F");
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = "700 13px 'Segoe UI', system-ui, sans-serif";
         ctx.fillText(state.promoApplied ? "Applied" : "Apply", 872, 299);
 
         if (state.promoApplied) {
-          ctx.fillStyle = "#34d399";
-          ctx.font = "600 11.5px ui-monospace, monospace";
-          ctx.fillText("✓ Code VISION25 applied (25% off)", 616, 336);
+          ctx.fillStyle = "#1F7A53";
+          ctx.font = "600 11.5px Consolas, 'Courier New', monospace";
+          ctx.fillText("OK · Code VISION25 applied (25% off)", 616, 336);
         }
 
         // Divider + Total
-        ctx.strokeStyle = "#1e293b";
+        ctx.strokeStyle = "#DFD9CE";
         ctx.beginPath();
         ctx.moveTo(616, 398);
         ctx.lineTo(944, 398);
         ctx.stroke();
 
-        ctx.fillStyle = "#f8fafc";
-        ctx.font = "700 16px ui-sans-serif, system-ui, sans-serif";
+        ctx.fillStyle = "#181A1F";
+        ctx.font = "700 16px 'Segoe UI', system-ui, sans-serif";
         ctx.fillText("Total Due", 616, 444);
-        ctx.fillStyle = "#38bdf8";
-        ctx.font = "700 22px ui-monospace, monospace";
+        ctx.fillStyle = "#181A1F";
+        ctx.font = "700 22px Consolas, 'Courier New', monospace";
         ctx.fillText("$" + total.toFixed(2), 834, 446);
 
         // Place Order Button
-        roundRect(ctx, 616, 492, 328, 46, 10, state.orderPlaced ? "#059669" : "#0284c7", state.orderPlaced ? "#34d399" : "#38bdf8");
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "700 14px ui-sans-serif, system-ui, sans-serif";
-        ctx.fillText(state.orderPlaced ? "✓ Order Placed ($" + total.toFixed(2) + ")" : "Place Order · $" + total.toFixed(2), 694, 520);
+        roundRect(ctx, 616, 492, 328, 46, 4, state.orderPlaced ? "#1F7A53" : "#1D5FA7", state.orderPlaced ? "#1F7A53" : "#1D5FA7");
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = "700 14px 'Segoe UI', system-ui, sans-serif";
+        ctx.fillText(state.orderPlaced ? "OK · Order Placed ($" + total.toFixed(2) + ")" : "Place Order · $" + total.toFixed(2), 688, 520);
       }
     },
 
@@ -661,91 +665,104 @@
         ];
       },
       render(ctx, state) {
-        drawWindowChrome(ctx, "CodeSight IDE — visionpsy-agent · PR #418", "#070c17");
+        drawWindowChrome(ctx, "CodeSight IDE — visionpsy-agent · PR #418", "#FAF8F5");
 
         // File Tree Sidebar
-        ctx.fillStyle = "#0a101e";
+        ctx.fillStyle = "#F1EDE6";
         ctx.fillRect(0, 48, 232, LOGICAL_HEIGHT - 48);
-        ctx.strokeStyle = "#1e293b";
+        ctx.strokeStyle = "#DFD9CE";
+        ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.moveTo(232, 48);
         ctx.lineTo(232, LOGICAL_HEIGHT);
         ctx.stroke();
 
-        ctx.fillStyle = "#64748b";
-        ctx.font = "700 11px ui-monospace, monospace";
+        ctx.fillStyle = "#5D6169";
+        ctx.font = "700 10.5px Consolas, 'Courier New', monospace";
         ctx.fillText("CHANGED FILES (4)", 24, 82);
 
         const files = ["grounder.py", "bbox_norm.py", "verifier.py", "eval_harness.py"];
         files.forEach((fname, idx) => {
           const y = 104 + idx * 40;
           const active = state.selectedFile === fname;
-          roundRect(ctx, 20, y, 192, 32, 6, active ? "#172554" : "transparent", active ? "#38bdf8" : "transparent");
-          ctx.fillStyle = active ? "#e0f2fe" : "#94a3b8";
-          ctx.font = "500 12.5px ui-monospace, monospace";
+          roundRect(ctx, 20, y, 192, 32, 3, active ? "#FFFFFF" : "transparent", active ? "#1D5FA7" : "transparent");
+          if (active) {
+            ctx.fillStyle = "#1D5FA7";
+            ctx.fillRect(20, y, 3, 32);
+          }
+          ctx.fillStyle = active ? "#181A1F" : "#5D6169";
+          ctx.font = active ? "700 12.5px Consolas, 'Courier New', monospace" : "500 12.5px Consolas, 'Courier New', monospace";
           ctx.fillText("M  " + fname, 32, y + 20);
         });
 
         // PR Header
-        ctx.fillStyle = "#f8fafc";
-        ctx.font = "700 16px ui-sans-serif, system-ui, sans-serif";
+        ctx.fillStyle = "#181A1F";
+        ctx.font = "700 15.5px 'Segoe UI', system-ui, sans-serif";
         ctx.fillText("PR #418: Calibrate normalized 0..1000 BBox grounding head", 256, 94);
 
-        // PR Status Pill
-        roundRect(ctx, 256, 108, 98, 26, 13, state.merged ? "#3b0764" : "#064e3b", state.merged ? "#c084fc" : "#34d399");
-        ctx.fillStyle = state.merged ? "#e9d5ff" : "#a7f3d0";
-        ctx.font = "700 11px ui-monospace, monospace";
-        ctx.fillText(state.merged ? "MERGED" : "OPEN · +142", 272, 125);
+        // PR Status Tag
+        roundRect(ctx, 256, 108, 102, 24, 3, state.merged ? "#EBF2FA" : "#E8F4EE", state.merged ? "#1D5FA7" : "#1F7A53");
+        ctx.fillStyle = state.merged ? "#1D5FA7" : "#1F7A53";
+        ctx.font = "700 10.5px Consolas, 'Courier New', monospace";
+        ctx.fillText(state.merged ? "MERGED" : "OPEN · +142", 268, 124);
 
         // CI Badge
-        roundRect(ctx, 794, 74, 166, 32, 8, "#062820", "#34d399");
-        ctx.fillStyle = "#6ee7b7";
-        ctx.font = "700 11.5px ui-monospace, monospace";
-        ctx.fillText("✓ CI Checks 4/4 Pass", 808, 94);
+        roundRect(ctx, 794, 74, 166, 32, 3, "#E8F4EE", "#1F7A53");
+        ctx.fillStyle = "#1F7A53";
+        ctx.font = "700 11px Consolas, 'Courier New', monospace";
+        ctx.fillText("PASS · CI Checks 4/4", 808, 94);
 
-        // Diff Pane
-        roundRect(ctx, 256, 148, 704, 282, 12, "#090f1d", "#1e293b");
-        ctx.fillStyle = "#94a3b8";
-        ctx.font = "600 11.5px ui-monospace, monospace";
-        ctx.fillText("core/" + state.selectedFile + "  (unified diff)", 274, 174);
+        // Diff Pane (Crisp Architectural Light-Paper Diff)
+        roundRect(ctx, 256, 148, 704, 282, 4, "#FFFFFF", "#DFD9CE");
+        ctx.fillStyle = "#F1EDE6";
+        ctx.fillRect(257, 149, 702, 32);
+        ctx.strokeStyle = "#DFD9CE";
+        ctx.beginPath();
+        ctx.moveTo(256, 181);
+        ctx.lineTo(960, 181);
+        ctx.stroke();
+
+        ctx.fillStyle = "#181A1F";
+        ctx.font = "600 11.5px Consolas, 'Courier New', monospace";
+        ctx.fillText("core/" + state.selectedFile + "  (unified diff)", 274, 169);
 
         const diffLines = [
-          { t: "  def ground_target(frame, query, candidates):", c: "#94a3b8", bg: null },
-          { t: "-     return raw_pixel_argmax(frame, query)", c: "#fda4af", bg: "rgba(159, 18, 57, 0.24)" },
-          { t: "+     scored = rank_semantic_spatial(candidates, query)", c: "#6ee7b7", bg: "rgba(6, 95, 70, 0.28)" },
-          { t: "+     bbox = normalize_1000(scored[0].rect, frame.size)", c: "#6ee7b7", bg: "rgba(6, 95, 70, 0.28)" },
-          { t: "+     return GroundingResult(bbox=bbox, top_k=scored[:3])", c: "#6ee7b7", bg: "rgba(6, 95, 70, 0.28)" },
-          { t: "  ", c: "#64748b", bg: null },
-          { t: "  # Post-action visual verification asserts state transition", c: "#64748b", bg: null },
-          { t: "+ assert verify_state_delta(before_hash, after_hash) is True", c: "#7dd3fc", bg: "rgba(14, 116, 144, 0.22)" }
+          { t: "  def ground_target(frame, query, candidates):", c: "#5D6169", bg: null },
+          { t: "-     return raw_pixel_argmax(frame, query)", c: "#B9322C", bg: "#FBECEB" },
+          { t: "+     scored = rank_semantic_spatial(candidates, query)", c: "#1F7A53", bg: "#E8F4EE" },
+          { t: "+     bbox = normalize_1000(scored[0].rect, frame.size)", c: "#1F7A53", bg: "#E8F4EE" },
+          { t: "+     return GroundingResult(bbox=bbox, top_k=scored[:3])", c: "#1F7A53", bg: "#E8F4EE" },
+          { t: "  ", c: "#787B83", bg: null },
+          { t: "  # Post-action visual verification asserts state transition", c: "#787B83", bg: null },
+          { t: "+ assert verify_state_delta(before_hash, after_hash) is True", c: "#1D5FA7", bg: "#EBF2FA" }
         ];
         diffLines.forEach((line, idx) => {
-          const ly = 194 + idx * 27;
+          const ly = 204 + idx * 27;
           if (line.bg) {
             ctx.fillStyle = line.bg;
             ctx.fillRect(264, ly - 15, 688, 24);
           }
           ctx.fillStyle = line.c;
-          ctx.font = "500 12px ui-monospace, monospace";
+          ctx.font = "500 12px Consolas, 'Courier New', monospace";
           ctx.fillText(line.t, 274, ly);
         });
 
         // Review Comment Input
-        roundRect(ctx, 256, 454, 468, 42, 8, "#0b1120", state.reviewComment ? "#38bdf8" : "#334155");
-        ctx.fillStyle = state.reviewComment ? "#f8fafc" : "#64748b";
-        ctx.font = "500 12.5px ui-monospace, monospace";
+        roundRect(ctx, 256, 454, 468, 42, 4, "#FFFFFF", state.reviewComment ? "#1D5FA7" : "#C5BDB0");
+        ctx.fillStyle = state.reviewComment ? "#181A1F" : "#787B83";
+        ctx.font = "500 12.5px Consolas, 'Courier New', monospace";
         ctx.fillText(state.reviewComment || "Leave a review comment before approving...", 272, 480);
 
         // Approve Button
-        roundRect(ctx, 736, 454, 224, 42, 8, state.approved ? "#065f46" : "#6d28d9", state.approved ? "#34d399" : "#a78bfa");
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "700 13px ui-sans-serif, system-ui, sans-serif";
-        ctx.fillText(state.approved ? "✓ Changes Approved" : "Approve Changes", 784, 480);
+        roundRect(ctx, 736, 454, 224, 42, 4, state.approved ? "#1F7A53" : "#181A1F", state.approved ? "#1F7A53" : "#181A1F");
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = "700 13px 'Segoe UI', system-ui, sans-serif";
+        ctx.fillText(state.approved ? "OK · Changes Approved" : "Approve Changes", 778, 480);
 
         // Merge Bar
-        roundRect(ctx, 256, 516, 468, 44, 8, "#0f172a", "#1e293b");
-        ctx.fillStyle = state.merged ? "#c084fc" : "#94a3b8";
-        ctx.font = "600 12px ui-monospace, monospace";
+        roundRect(ctx, 256, 516, 468, 44, 4, "#FFFFFF", "#DFD9CE");
+        ctx.fillStyle = state.merged ? "#1D5FA7" : "#5D6169";
+        ctx.font = "600 12px Consolas, 'Courier New', monospace";
         ctx.fillText(
           state.merged
             ? "Merged into main · commit 8f3a21c verified"
@@ -757,10 +774,10 @@
         );
 
         // Merge Button
-        roundRect(ctx, 736, 516, 224, 44, 8, state.merged ? "#7e22ce" : "#059669", state.merged ? "#c084fc" : "#34d399");
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "700 13px ui-sans-serif, system-ui, sans-serif";
-        ctx.fillText(state.merged ? "✓ Merged to main" : "Squash and Merge", 782, 543);
+        roundRect(ctx, 736, 516, 224, 44, 4, state.merged ? "#1D5FA7" : "#1F7A53", state.merged ? "#1D5FA7" : "#1F7A53");
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = "700 13px 'Segoe UI', system-ui, sans-serif";
+        ctx.fillText(state.merged ? "OK · Merged to main" : "Squash and Merge", 782, 543);
       }
     }
   };
@@ -768,25 +785,26 @@
   function drawWindowChrome(ctx, title, bg) {
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
-    ctx.fillStyle = "#0f172a";
+    ctx.fillStyle = "#F1EDE6";
     ctx.fillRect(0, 0, LOGICAL_WIDTH, 48);
-    ctx.strokeStyle = "#1e293b";
+    ctx.strokeStyle = "#DFD9CE";
+    ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(0, 48);
     ctx.lineTo(LOGICAL_WIDTH, 48);
     ctx.stroke();
 
-    const dots = ["#fb7185", "#fbbf24", "#34d399"];
+    const dots = ["#D94E2A", "#C5BDB0", "#1F7A53"];
     dots.forEach((c, i) => {
       ctx.beginPath();
-      ctx.arc(24 + i * 20, 24, 5.5, 0, Math.PI * 2);
+      ctx.arc(24 + i * 18, 24, 5, 0, Math.PI * 2);
       ctx.fillStyle = c;
       ctx.fill();
     });
 
-    roundRect(ctx, 210, 11, 580, 26, 7, "#070c18", "#1e293b");
-    ctx.fillStyle = "#94a3b8";
-    ctx.font = "500 11.5px ui-monospace, monospace";
+    roundRect(ctx, 210, 11, 580, 26, 3, "#FFFFFF", "#DFD9CE");
+    ctx.fillStyle = "#5D6169";
+    ctx.font = "500 11.5px Consolas, 'Courier New', monospace";
     ctx.fillText(title, 232, 28);
   }
 
@@ -1919,7 +1937,7 @@
     ctx.clearRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
 
     if (engine.mode === "custom" && engine.customScreenshot) {
-      ctx.fillStyle = "#050811";
+      ctx.fillStyle = "#F1EDE6";
       ctx.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
       const cs = engine.customScreenshot;
       if (cs.image) {
@@ -1930,9 +1948,9 @@
         cs.regions.forEach((reg) => {
           const r = reg.rect || fromNormBBox(reg.bbox);
           ctx.save();
-          ctx.strokeStyle = "rgba(56, 189, 248, 0.35)";
+          ctx.strokeStyle = "rgba(29, 95, 167, 0.45)";
           ctx.setLineDash([4, 4]);
-          ctx.lineWidth = 1;
+          ctx.lineWidth = 1.2;
           ctx.strokeRect(r.x, r.y, r.w, r.h);
           ctx.restore();
         });
@@ -1964,54 +1982,66 @@
         candidates.slice(1).forEach((cand) => {
           const r = fromNormBBox(cand.bbox);
           ctx.save();
-          ctx.strokeStyle = "rgba(167, 139, 250, 0.55)";
-          ctx.setLineDash([5, 4]);
-          ctx.lineWidth = 1.5;
+          ctx.strokeStyle = "rgba(29, 95, 167, 0.78)";
+          ctx.setLineDash([5, 3]);
+          ctx.lineWidth = 1.6;
           ctx.strokeRect(r.x, r.y, r.w, r.h);
-          ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
-          ctx.fillRect(r.x, Math.max(2, r.y - 18), 116, 17);
-          ctx.fillStyle = "#c4b5fd";
-          ctx.font = "600 10px ui-monospace, monospace";
-          ctx.fillText("#" + cand.rank + " " + Math.round(cand.confidence * 100) + "%", r.x + 5, Math.max(14, r.y - 6));
+          ctx.setLineDash([]);
+          const tag = "#" + cand.rank + " " + Math.round(cand.confidence * 100) + "%";
+          ctx.font = "700 10px Consolas, 'Courier New', monospace";
+          const tagW = ctx.measureText(tag).width + 10;
+          ctx.fillStyle = "#1D5FA7";
+          ctx.fillRect(r.x, Math.max(2, r.y - 18), tagW, 17);
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fillText(tag, r.x + 5, Math.max(14, r.y - 6));
           ctx.restore();
         });
       }
 
-      // Top-1 Predicted Bounding Box
+      // Top-1 Predicted Bounding Box — Bauhaus Vermilion Optical Reticle
       const pred = engine.lastGrounding.predicted;
       const pr = fromNormBBox(pred.bbox);
       ctx.save();
-      ctx.fillStyle = "rgba(56, 189, 248, 0.14)";
+      ctx.fillStyle = "rgba(217, 78, 42, 0.12)";
       ctx.fillRect(pr.x, pr.y, pr.w, pr.h);
-      ctx.strokeStyle = "#38bdf8";
-      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = "#D94E2A";
+      ctx.lineWidth = 2.25;
       ctx.strokeRect(pr.x, pr.y, pr.w, pr.h);
 
       // Corner Reticles
-      drawCornerBrackets(ctx, pr.x, pr.y, pr.w, pr.h, "#7dd3fc", 10);
+      drawCornerBrackets(ctx, pr.x, pr.y, pr.w, pr.h, "#D94E2A", 11);
 
-      // Center Target Crosshair
+      // Center Optical Crosshair
       const cx = (pred.center.x / 1000) * LOGICAL_WIDTH;
       const cy = (pred.center.y / 1000) * LOGICAL_HEIGHT;
-      ctx.strokeStyle = "#38bdf8";
-      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = "#D94E2A";
+      ctx.lineWidth = 1.6;
       ctx.beginPath();
-      ctx.arc(cx, cy, 7, 0, Math.PI * 2);
-      ctx.moveTo(cx - 12, cy);
-      ctx.lineTo(cx + 12, cy);
-      ctx.moveTo(cx, cy - 12);
-      ctx.lineTo(cx, cy + 12);
+      ctx.arc(cx, cy, 7.5, 0, Math.PI * 2);
+      ctx.moveTo(cx - 13, cy);
+      ctx.lineTo(cx - 4, cy);
+      ctx.moveTo(cx + 4, cy);
+      ctx.lineTo(cx + 13, cy);
+      ctx.moveTo(cx, cy - 13);
+      ctx.lineTo(cx, cy - 4);
+      ctx.moveTo(cx, cy + 4);
+      ctx.lineTo(cx, cy + 13);
       ctx.stroke();
 
-      // Label Pill
+      ctx.beginPath();
+      ctx.arc(cx, cy, 2, 0, Math.PI * 2);
+      ctx.fillStyle = "#D94E2A";
+      ctx.fill();
+
+      // Label Plate
       const isVlmPred = engine.lastGrounding.inference_backend === "byok_vlm";
       const labelText = (isVlmPred ? "VLM · " : "PRED · ") + pred.label + " (" + Math.round(pred.confidence * 100) + "%)";
-      ctx.font = "700 11px ui-monospace, monospace";
+      ctx.font = "700 11px Consolas, 'Courier New', monospace";
       const tw = ctx.measureText(labelText).width + 14;
       const pillX = clamp(pr.x, 4, LOGICAL_WIDTH - tw - 4);
       const pillY = pr.y > 26 ? pr.y - 24 : pr.y + pr.h + 6;
-      roundRect(ctx, pillX, pillY, tw, 20, 5, isVlmPred ? "#2e1065" : "#0c4a6e", isVlmPred ? "#a78bfa" : "#38bdf8");
-      ctx.fillStyle = isVlmPred ? "#ede9fe" : "#e0f2fe";
+      roundRect(ctx, pillX, pillY, tw, 20, 2, isVlmPred ? "#1D5FA7" : "#181A1F", isVlmPred ? "#1D5FA7" : "#D94E2A");
+      ctx.fillStyle = "#FAF8F5";
       ctx.fillText(labelText, pillX + 7, pillY + 13.5);
       ctx.restore();
     }
@@ -2022,7 +2052,7 @@
       const gtRect = fromNormBBox(probe.ground_truth_bbox);
       const gx = (probe.ground_truth_point.x / 1000) * LOGICAL_WIDTH;
       const gy = (probe.ground_truth_point.y / 1000) * LOGICAL_HEIGHT;
-      const color = probe.hit_at_1 ? "#34d399" : "#fb7185";
+      const color = probe.hit_at_1 ? "#1F7A53" : "#B9322C";
 
       ctx.save();
       ctx.strokeStyle = color;
@@ -2034,7 +2064,7 @@
       // Click Point Beacon
       ctx.beginPath();
       ctx.arc(gx, gy, 9, 0, Math.PI * 2);
-      ctx.fillStyle = probe.hit_at_1 ? "rgba(52, 211, 153, 0.25)" : "rgba(251, 113, 133, 0.28)";
+      ctx.fillStyle = probe.hit_at_1 ? "rgba(31, 122, 83, 0.2)" : "rgba(185, 50, 44, 0.22)";
       ctx.fill();
       ctx.strokeStyle = color;
       ctx.lineWidth = 2;
@@ -2046,12 +2076,15 @@
       ctx.fill();
 
       const badge = (probe.hit_at_1 ? "HIT@1 PASS" : "HIT@1 MISS") + " · IoU " + probe.iou.toFixed(2);
-      ctx.font = "700 11px ui-monospace, monospace";
+      ctx.font = '700 11px Consolas, "Courier New", monospace';
       const bw = ctx.measureText(badge).width + 14;
-      const bx = clamp(gx + 14, 6, LOGICAL_WIDTH - bw - 6);
-      const by = clamp(gy - 12, 6, LOGICAL_HEIGHT - 26);
-      roundRect(ctx, bx, by, bw, 20, 5, probe.hit_at_1 ? "#064e3b" : "#881337", color);
-      ctx.fillStyle = "#ffffff";
+      const fitsRight = gx + 16 + bw <= LOGICAL_WIDTH - 8;
+      const bx = fitsRight
+        ? clamp(gx + 16, 6, LOGICAL_WIDTH - bw - 6)
+        : clamp(gtRect.x - bw - 10, 6, LOGICAL_WIDTH - bw - 6);
+      const by = clamp(gy - 10, 6, LOGICAL_HEIGHT - 26);
+      roundRect(ctx, bx, by, bw, 20, 2, color, "#181A1F");
+      ctx.fillStyle = "#FFFFFF";
       ctx.fillText(badge, bx + 7, by + 13.5);
       ctx.restore();
     }
@@ -2505,7 +2538,7 @@
       } finally {
         workflowRunning = false;
         els.runWorkflowBtn.disabled = false;
-        els.runWorkflowBtn.textContent = "▶ Run Multi-Step OGAV";
+        els.runWorkflowBtn.textContent = "Run Multi-Step OGAV";
         syncByokUI();
       }
     });
@@ -2675,7 +2708,7 @@
     els.copyJsonBtn.addEventListener("click", async () => {
       try {
         await navigator.clipboard.writeText(els.jsonPreviewPre.textContent);
-        els.copyJsonBtn.textContent = "Copied ✓";
+        els.copyJsonBtn.textContent = "Copied";
         setTimeout(() => { els.copyJsonBtn.textContent = "Copy JSON"; }, 1400);
       } catch (_err) {
         els.copyJsonBtn.textContent = "Copy Failed";

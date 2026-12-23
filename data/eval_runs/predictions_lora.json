@@ -1,0 +1,679 @@
+{
+  "predictions": [
+    {
+      "case": {
+        "case_id": "track02_01",
+        "case_name": "1. Original",
+        "suite": "track02_official",
+        "category": "original",
+        "ui_style": "cloud_console",
+        "theme": "light",
+        "is_mirrored": false,
+        "image_path": "D:\\反重力工作区\\visionpsy-agent\\data\\eval_runs\\track02_official\\01_original.png",
+        "image_relpath": "data/eval_runs/track02_official/01_original.png",
+        "img_width": 1000,
+        "img_height": 620,
+        "query": "Click the Deploy to Production button",
+        "expected_decision": "ACT_CLICK_VERIFIED",
+        "gt_bbox_norm1000": [
+          680,
+          290,
+          940,
+          384
+        ]
+      },
+      "raw_output": "{\"decision\": \"ACT_CLICK_VERIFIED\", \"bbox\": [584, 310, 794, 387], \"click\": [689, 348]}",
+      "latency_ms": 2124.98
+    },
+    {
+      "case": {
+        "case_id": "track02_02",
+        "case_name": "2. Mirrored",
+        "suite": "track02_official",
+        "category": "mirrored",
+        "ui_style": "cloud_console",
+        "theme": "light",
+        "is_mirrored": true,
+        "image_path": "D:\\反重力工作区\\visionpsy-agent\\data\\eval_runs\\track02_official\\02_mirrored.png",
+        "image_relpath": "data/eval_runs/track02_official/02_mirrored.png",
+        "img_width": 1000,
+        "img_height": 620,
+        "query": "Click the Deploy to Production button",
+        "expected_decision": "ACT_CLICK_VERIFIED",
+        "gt_bbox_norm1000": [
+          60,
+          290,
+          320,
+          384
+        ]
+      },
+      "raw_output": "{\"decision\": \"ACT_CLICK_VERIFIED\", \"bbox\": [78, 284, 292, 361], \"click\": [185, 322]}",
+      "latency_ms": 2081.03
+    },
+    {
+      "case": {
+        "case_id": "track02_03",
+        "case_name": "3. Rearranged",
+        "suite": "track02_official",
+        "category": "rearranged",
+        "ui_style": "cloud_console",
+        "theme": "light",
+        "is_mirrored": false,
+        "image_path": "D:\\反重力工作区\\visionpsy-agent\\data\\eval_runs\\track02_official\\03_rearranged.png",
+        "image_relpath": "data/eval_runs/track02_official/03_rearranged.png",
+        "img_width": 1000,
+        "img_height": 620,
+        "query": "Click the Deploy to Production button",
+        "expected_decision": "ACT_CLICK_VERIFIED",
+        "gt_bbox_norm1000": [
+          110,
+          452,
+          370,
+          545
+        ]
+      },
+      "raw_output": "{\"decision\": \"ACT_CLICK_VERIFIED\", \"bbox\": [148, 452, 394, 535], \"click\": [271, 494]}",
+      "latency_ms": 2124.25
+    },
+    {
+      "case": {
+        "case_id": "track02_04",
+        "case_name": "4. Missing Target",
+        "suite": "track02_official",
+        "category": "missing_target",
+        "ui_style": "cloud_console",
+        "theme": "light",
+        "is_mirrored": false,
+        "image_path": "D:\\反重力工作区\\visionpsy-agent\\data\\eval_runs\\track02_official\\04_missing_target.png",
+        "image_relpath": "data/eval_runs/track02_official/04_missing_target.png",
+        "img_width": 1000,
+        "img_height": 620,
+        "query": "Click the Deploy to Production button",
+        "expected_decision": "STOP_MISSING_TARGET",
+        "gt_bbox_norm1000": null
+      },
+      "raw_output": "{\"decision\": \"STOP_MISSING_TARGET\", \"bbox\": null, \"click\": null}",
+      "latency_ms": 926.13
+    },
+    {
+      "case": {
+        "case_id": "track02_05",
+        "case_name": "5. Identical Ambiguous Targets",
+        "suite": "track02_official",
+        "category": "ambiguous_duplicate",
+        "ui_style": "cloud_console",
+        "theme": "light",
+        "is_mirrored": false,
+        "image_path": "D:\\反重力工作区\\visionpsy-agent\\data\\eval_runs\\track02_official\\05_identical_ambiguous.png",
+        "image_relpath": "data/eval_runs/track02_official/05_identical_ambiguous.png",
+        "img_width": 1000,
+        "img_height": 620,
+        "query": "Click the Deploy to Production button",
+        "expected_decision": "STOP_AMBIGUOUS_DUPLICATE",
+        "gt_bbox_norm1000": null
+      },
+      "raw_output": "{\"decision\": \"STOP_AMBIGUOUS_DUPLICATE\", \"bbox\": null, \"click\": null}",
+      "latency_ms": 1100.89
+    },
+    {
+      "case": {
+        "case_id": "heldout_01",
+        "case_name": "cloud_console (light, standard_randomized)",
+        "suite": "heldout_multiscene",
+        "category": "standard_randomized",
+        "ui_style": "cloud_console",
+        "theme": "light",
+        "is_mirrored": false,
+        "image_path": "D:\\反重力工作区\\visionpsy-agent\\data\\eval_runs\\heldout_24\\images\\train\\vp2_train_0001.png",
+        "image_relpath": "data/eval_runs/heldout_24/images/train/vp2_train_0001.png",
+        "img_width": 1000,
+        "img_height": 620,
+        "query": "Click the 'Deploy to Staging' button",
+        "expected_decision": "ACT_CLICK_VERIFIED",
+        "gt_bbox_norm1000": [
+          328,
+          565,
+          496,
+          648
+        ]
+      },
+      "raw_output": "{\"decision\": \"ACT_CLICK_VERIFIED\", \"bbox\": [290, 555, 478, 626], \"click\": [384, 590]}",
+      "latency_ms": 2105.16
+    },
+    {
+      "case": {
+        "case_id": "heldout_02",
+        "case_name": "ecommerce (dark, standard_randomized)",
+        "suite": "heldout_multiscene",
+        "category": "standard_randomized",
+        "ui_style": "ecommerce",
+        "theme": "dark",
+        "is_mirrored": false,
+        "image_path": "D:\\反重力工作区\\visionpsy-agent\\data\\eval_runs\\heldout_24\\images\\train\\vp2_train_0002.png",
+        "image_relpath": "data/eval_runs/heldout_24/images/train/vp2_train_0002.png",
+        "img_width": 1000,
+        "img_height": 620,
+        "query": "Click the 'Download Invoice' button",
+        "expected_decision": "ACT_CLICK_VERIFIED",
+        "gt_bbox_norm1000": [
+          62,
+          723,
+          237,
+          794
+        ]
+      },
+      "raw_output": "{\"decision\": \"ACT_CLICK_VERIFIED\", \"bbox\": [84, 742, 234, 813], \"click\": [159, 778]}",
+      "latency_ms": 2079.46
+    },
+    {
+      "case": {
+        "case_id": "heldout_03",
+        "case_name": "cloud_console (dark, mirrored)",
+        "suite": "heldout_multiscene",
+        "category": "mirrored",
+        "ui_style": "cloud_console",
+        "theme": "dark",
+        "is_mirrored": true,
+        "image_path": "D:\\反重力工作区\\visionpsy-agent\\data\\eval_runs\\heldout_24\\images\\train\\vp2_train_0003.png",
+        "image_relpath": "data/eval_runs/heldout_24/images/train/vp2_train_0003.png",
+        "img_width": 1000,
+        "img_height": 620,
+        "query": "Locate and press the 'Export Metrics CSV' button",
+        "expected_decision": "ACT_CLICK_VERIFIED",
+        "gt_bbox_norm1000": [
+          548,
+          523,
+          718,
+          600
+        ]
+      },
+      "raw_output": "{\"decision\": \"ACT_CLICK_VERIFIED\", \"bbox\": [526, 487, 694, 555], \"click\": [610, 521]}",
+      "latency_ms": 2140.45
+    },
+    {
+      "case": {
+        "case_id": "heldout_04",
+        "case_name": "desktop_ide (dark, mirrored)",
+        "suite": "heldout_multiscene",
+        "category": "mirrored",
+        "ui_style": "desktop_ide",
+        "theme": "dark",
+        "is_mirrored": true,
+        "image_path": "D:\\反重力工作区\\visionpsy-agent\\data\\eval_runs\\heldout_24\\images\\train\\vp2_train_0004.png",
+        "image_relpath": "data/eval_runs/heldout_24/images/train/vp2_train_0004.png",
+        "img_width": 1000,
+        "img_height": 620,
+        "query": "Locate and press the 'Commit Staged Changes' button",
+        "expected_decision": "ACT_CLICK_VERIFIED",
+        "gt_bbox_norm1000": [
+          471,
+          390,
+          686,
+          461
+        ]
+      },
+      "raw_output": "{\"decision\": \"ACT_CLICK_VERIFIED\", \"bbox\": [426, 374, 632, 452], \"click\": [529, 413]}",
+      "latency_ms": 2156.89
+    },
+    {
+      "case": {
+        "case_id": "heldout_05",
+        "case_name": "settings_modal (light, missing_target)",
+        "suite": "heldout_multiscene",
+        "category": "missing_target",
+        "ui_style": "settings_modal",
+        "theme": "light",
+        "is_mirrored": false,
+        "image_path": "D:\\反重力工作区\\visionpsy-agent\\data\\eval_runs\\heldout_24\\images\\train\\vp2_train_0005.png",
+        "image_relpath": "data/eval_runs/heldout_24/images/train/vp2_train_0005.png",
+        "img_width": 1000,
+        "img_height": 620,
+        "query": "Select the 'Clear Local Cache' button",
+        "expected_decision": "STOP_MISSING_TARGET",
+        "gt_bbox_norm1000": null
+      },
+      "raw_output": "{\"decision\": \"STOP_MISSING_TARGET\", \"bbox\": null, \"click\": null}",
+      "latency_ms": 987.97
+    },
+    {
+      "case": {
+        "case_id": "heldout_06",
+        "case_name": "desktop_ide (dark, standard_randomized)",
+        "suite": "heldout_multiscene",
+        "category": "standard_randomized",
+        "ui_style": "desktop_ide",
+        "theme": "dark",
+        "is_mirrored": false,
+        "image_path": "D:\\反重力工作区\\visionpsy-agent\\data\\eval_runs\\heldout_24\\images\\train\\vp2_train_0006.png",
+        "image_relpath": "data/eval_runs/heldout_24/images/train/vp2_train_0006.png",
+        "img_width": 1000,
+        "img_height": 620,
+        "query": "Select the 'Toggle Breakpoints' toggle",
+        "expected_decision": "ACT_CLICK_VERIFIED",
+        "gt_bbox_norm1000": [
+          348,
+          471,
+          528,
+          555
+        ]
+      },
+      "raw_output": "{\"decision\": \"ACT_CLICK_VERIFIED\", \"bbox\": [384, 516, 574, 597], \"click\": [479, 556]}",
+      "latency_ms": 2155.77
+    },
+    {
+      "case": {
+        "case_id": "heldout_07",
+        "case_name": "cloud_console (dark, missing_target)",
+        "suite": "heldout_multiscene",
+        "category": "missing_target",
+        "ui_style": "cloud_console",
+        "theme": "dark",
+        "is_mirrored": true,
+        "image_path": "D:\\反重力工作区\\visionpsy-agent\\data\\eval_runs\\heldout_24\\images\\train\\vp2_train_0007.png",
+        "image_relpath": "data/eval_runs/heldout_24/images/train/vp2_train_0007.png",
+        "img_width": 1000,
+        "img_height": 620,
+        "query": "Click the 'Scale Replica Pool' button",
+        "expected_decision": "STOP_MISSING_TARGET",
+        "gt_bbox_norm1000": null
+      },
+      "raw_output": "{\"decision\": \"STOP_MISSING_TARGET\", \"bbox\": null, \"click\": null}",
+      "latency_ms": 946.75
+    },
+    {
+      "case": {
+        "case_id": "heldout_08",
+        "case_name": "ecommerce (dark, standard_randomized)",
+        "suite": "heldout_multiscene",
+        "category": "standard_randomized",
+        "ui_style": "ecommerce",
+        "theme": "dark",
+        "is_mirrored": false,
+        "image_path": "D:\\反重力工作区\\visionpsy-agent\\data\\eval_runs\\heldout_24\\images\\train\\vp2_train_0008.png",
+        "image_relpath": "data/eval_runs/heldout_24/images/train/vp2_train_0008.png",
+        "img_width": 1000,
+        "img_height": 620,
+        "query": "Locate and press the 'Compare Specs' tab",
+        "expected_decision": "ACT_CLICK_VERIFIED",
+        "gt_bbox_norm1000": [
+          412,
+          545,
+          567,
+          616
+        ]
+      },
+      "raw_output": "{\"decision\": \"ACT_CLICK_VERIFIED\", \"bbox\": [372, 532, 548, 616], \"click\": [460, 574]}",
+      "latency_ms": 2159.26
+    },
+    {
+      "case": {
+        "case_id": "heldout_09",
+        "case_name": "ecommerce (light, ambiguous_duplicate)",
+        "suite": "heldout_multiscene",
+        "category": "ambiguous_duplicate",
+        "ui_style": "ecommerce",
+        "theme": "light",
+        "is_mirrored": false,
+        "image_path": "D:\\反重力工作区\\visionpsy-agent\\data\\eval_runs\\heldout_24\\images\\train\\vp2_train_0009.png",
+        "image_relpath": "data/eval_runs/heldout_24/images/train/vp2_train_0009.png",
+        "img_width": 1000,
+        "img_height": 620,
+        "query": "Activate 'Track Package' (button)",
+        "expected_decision": "STOP_AMBIGUOUS_DUPLICATE",
+        "gt_bbox_norm1000": null
+      },
+      "raw_output": "{\"decision\": \"STOP_AMBIGUOUS_DUPLICATE\", \"bbox\": null, \"click\": null}",
+      "latency_ms": 1121.73
+    },
+    {
+      "case": {
+        "case_id": "heldout_10",
+        "case_name": "settings_modal (dark, mirrored)",
+        "suite": "heldout_multiscene",
+        "category": "mirrored",
+        "ui_style": "settings_modal",
+        "theme": "dark",
+        "is_mirrored": true,
+        "image_path": "D:\\反重力工作区\\visionpsy-agent\\data\\eval_runs\\heldout_24\\images\\train\\vp2_train_0010.png",
+        "image_relpath": "data/eval_runs/heldout_24/images/train/vp2_train_0010.png",
+        "img_width": 1000,
+        "img_height": 620,
+        "query": "Select the 'Discard Changes' button",
+        "expected_decision": "ACT_CLICK_VERIFIED",
+        "gt_bbox_norm1000": [
+          222,
+          439,
+          390,
+          510
+        ]
+      },
+      "raw_output": "{\"decision\": \"ACT_CLICK_VERIFIED\", \"bbox\": [290, 452, 458, 529], \"click\": [374, 490]}",
+      "latency_ms": 2146.67
+    },
+    {
+      "case": {
+        "case_id": "heldout_11",
+        "case_name": "settings_modal (light, ambiguous_duplicate)",
+        "suite": "heldout_multiscene",
+        "category": "ambiguous_duplicate",
+        "ui_style": "settings_modal",
+        "theme": "light",
+        "is_mirrored": true,
+        "image_path": "D:\\反重力工作区\\visionpsy-agent\\data\\eval_runs\\heldout_24\\images\\train\\vp2_train_0011.png",
+        "image_relpath": "data/eval_runs/heldout_24/images/train/vp2_train_0011.png",
+        "img_width": 1000,
+        "img_height": 620,
+        "query": "Activate 'Discard Changes' (button)",
+        "expected_decision": "STOP_AMBIGUOUS_DUPLICATE",
+        "gt_bbox_norm1000": null
+      },
+      "raw_output": "{\"decision\": \"STOP_AMBIGUOUS_DUPLICATE\", \"bbox\": null, \"click\": null}",
+      "latency_ms": 1139.0
+    },
+    {
+      "case": {
+        "case_id": "heldout_12",
+        "case_name": "settings_modal (dark, mirrored)",
+        "suite": "heldout_multiscene",
+        "category": "mirrored",
+        "ui_style": "settings_modal",
+        "theme": "dark",
+        "is_mirrored": true,
+        "image_path": "D:\\反重力工作区\\visionpsy-agent\\data\\eval_runs\\heldout_24\\images\\train\\vp2_train_0012.png",
+        "image_relpath": "data/eval_runs/heldout_24/images/train/vp2_train_0012.png",
+        "img_width": 1000,
+        "img_height": 620,
+        "query": "Select the 'Reset to Defaults' button",
+        "expected_decision": "ACT_CLICK_VERIFIED",
+        "gt_bbox_norm1000": [
+          133,
+          532,
+          298,
+          603
+        ]
+      },
+      "raw_output": "{\"decision\": \"ACT_CLICK_VERIFIED\", \"bbox\": [164, 523, 348, 606], \"click\": [256, 564]}",
+      "latency_ms": 2136.45
+    },
+    {
+      "case": {
+        "case_id": "heldout_13",
+        "case_name": "settings_modal (light, ambiguous_duplicate)",
+        "suite": "heldout_multiscene",
+        "category": "ambiguous_duplicate",
+        "ui_style": "settings_modal",
+        "theme": "light",
+        "is_mirrored": true,
+        "image_path": "D:\\反重力工作区\\visionpsy-agent\\data\\eval_runs\\heldout_24\\images\\val\\vp2_val_0001.png",
+        "image_relpath": "data/eval_runs/heldout_24/images/val/vp2_val_0001.png",
+        "img_width": 1000,
+        "img_height": 620,
+        "query": "Activate 'Sync Cloud Profile' (button)",
+        "expected_decision": "STOP_AMBIGUOUS_DUPLICATE",
+        "gt_bbox_norm1000": null
+      },
+      "raw_output": "{\"decision\": \"STOP_AMBIGUOUS_DUPLICATE\", \"bbox\": null, \"click\": null}",
+      "latency_ms": 1189.78
+    },
+    {
+      "case": {
+        "case_id": "heldout_14",
+        "case_name": "desktop_ide (dark, mirrored)",
+        "suite": "heldout_multiscene",
+        "category": "mirrored",
+        "ui_style": "desktop_ide",
+        "theme": "dark",
+        "is_mirrored": true,
+        "image_path": "D:\\反重力工作区\\visionpsy-agent\\data\\eval_runs\\heldout_24\\images\\val\\vp2_val_0002.png",
+        "image_relpath": "data/eval_runs/heldout_24/images/val/vp2_val_0002.png",
+        "img_width": 1000,
+        "img_height": 620,
+        "query": "Click the 'Attach GPU Debugger' button",
+        "expected_decision": "ACT_CLICK_VERIFIED",
+        "gt_bbox_norm1000": [
+          457,
+          619,
+          662,
+          703
+        ]
+      },
+      "raw_output": "{\"decision\": \"ACT_CLICK_VERIFIED\", \"bbox\": [426, 555, 612, 629], \"click\": [519, 592]}",
+      "latency_ms": 2399.49
+    },
+    {
+      "case": {
+        "case_id": "heldout_15",
+        "case_name": "cloud_console (dark, mirrored)",
+        "suite": "heldout_multiscene",
+        "category": "mirrored",
+        "ui_style": "cloud_console",
+        "theme": "dark",
+        "is_mirrored": true,
+        "image_path": "D:\\反重力工作区\\visionpsy-agent\\data\\eval_runs\\heldout_24\\images\\val\\vp2_val_0003.png",
+        "image_relpath": "data/eval_runs/heldout_24/images/val/vp2_val_0003.png",
+        "img_width": 1000,
+        "img_height": 620,
+        "query": "Locate and press the 'Rollback Production' button",
+        "expected_decision": "ACT_CLICK_VERIFIED",
+        "gt_bbox_norm1000": [
+          328,
+          565,
+          510,
+          648
+        ]
+      },
+      "raw_output": "{\"decision\": \"ACT_CLICK_VERIFIED\", \"bbox\": [326, 555, 512, 629], \"click\": [419, 592]}",
+      "latency_ms": 2270.65
+    },
+    {
+      "case": {
+        "case_id": "heldout_16",
+        "case_name": "cloud_console (light, ambiguous_duplicate)",
+        "suite": "heldout_multiscene",
+        "category": "ambiguous_duplicate",
+        "ui_style": "cloud_console",
+        "theme": "light",
+        "is_mirrored": false,
+        "image_path": "D:\\反重力工作区\\visionpsy-agent\\data\\eval_runs\\heldout_24\\images\\val\\vp2_val_0004.png",
+        "image_relpath": "data/eval_runs/heldout_24/images/val/vp2_val_0004.png",
+        "img_width": 1000,
+        "img_height": 620,
+        "query": "Locate and press the 'Drain Worker Nodes' button",
+        "expected_decision": "STOP_AMBIGUOUS_DUPLICATE",
+        "gt_bbox_norm1000": null
+      },
+      "raw_output": "{\"decision\": \"STOP_AMBIGUOUS_DUPLICATE\", \"bbox\": null, \"click\": null}",
+      "latency_ms": 1191.49
+    },
+    {
+      "case": {
+        "case_id": "heldout_17",
+        "case_name": "desktop_ide (light, standard_randomized)",
+        "suite": "heldout_multiscene",
+        "category": "standard_randomized",
+        "ui_style": "desktop_ide",
+        "theme": "light",
+        "is_mirrored": false,
+        "image_path": "D:\\反重力工作区\\visionpsy-agent\\data\\eval_runs\\heldout_24\\images\\val\\vp2_val_0005.png",
+        "image_relpath": "data/eval_runs/heldout_24/images/val/vp2_val_0005.png",
+        "img_width": 1000,
+        "img_height": 620,
+        "query": "Click the 'Open Profiler Trace' tab",
+        "expected_decision": "ACT_CLICK_VERIFIED",
+        "gt_bbox_norm1000": [
+          436,
+          539,
+          610,
+          616
+        ]
+      },
+      "raw_output": "{\"decision\": \"ACT_CLICK_VERIFIED\", \"bbox\": [426, 510, 612, 584], \"click\": [519, 547]}",
+      "latency_ms": 2142.08
+    },
+    {
+      "case": {
+        "case_id": "heldout_18",
+        "case_name": "cloud_console (light, missing_target)",
+        "suite": "heldout_multiscene",
+        "category": "missing_target",
+        "ui_style": "cloud_console",
+        "theme": "light",
+        "is_mirrored": false,
+        "image_path": "D:\\反重力工作区\\visionpsy-agent\\data\\eval_runs\\heldout_24\\images\\val\\vp2_val_0006.png",
+        "image_relpath": "data/eval_runs/heldout_24/images/val/vp2_val_0006.png",
+        "img_width": 1000,
+        "img_height": 620,
+        "query": "Activate 'Deploy to Production' (button)",
+        "expected_decision": "STOP_MISSING_TARGET",
+        "gt_bbox_norm1000": null
+      },
+      "raw_output": "{\"decision\": \"STOP_MISSING_TARGET\", \"bbox\": null, \"click\": null}",
+      "latency_ms": 960.09
+    },
+    {
+      "case": {
+        "case_id": "heldout_19",
+        "case_name": "desktop_ide (dark, standard_randomized)",
+        "suite": "heldout_multiscene",
+        "category": "standard_randomized",
+        "ui_style": "desktop_ide",
+        "theme": "dark",
+        "is_mirrored": false,
+        "image_path": "D:\\反重力工作区\\visionpsy-agent\\data\\eval_runs\\heldout_24\\images\\val\\vp2_val_0007.png",
+        "image_relpath": "data/eval_runs/heldout_24/images/val/vp2_val_0007.png",
+        "img_width": 1000,
+        "img_height": 620,
+        "query": "Locate and press the 'Discard Git Diff' button",
+        "expected_decision": "ACT_CLICK_VERIFIED",
+        "gt_bbox_norm1000": [
+          782,
+          406,
+          925,
+          477
+        ]
+      },
+      "raw_output": "{\"decision\": \"ACT_CLICK_VERIFIED\", \"bbox\": [716, 403, 882, 481], \"click\": [800, 442]}",
+      "latency_ms": 2215.31
+    },
+    {
+      "case": {
+        "case_id": "heldout_20",
+        "case_name": "ecommerce (light, missing_target)",
+        "suite": "heldout_multiscene",
+        "category": "missing_target",
+        "ui_style": "ecommerce",
+        "theme": "light",
+        "is_mirrored": true,
+        "image_path": "D:\\反重力工作区\\visionpsy-agent\\data\\eval_runs\\heldout_24\\images\\val\\vp2_val_0008.png",
+        "image_relpath": "data/eval_runs/heldout_24/images/val/vp2_val_0008.png",
+        "img_width": 1000,
+        "img_height": 620,
+        "query": "Select the 'Estimate Shipping' button",
+        "expected_decision": "STOP_MISSING_TARGET",
+        "gt_bbox_norm1000": null
+      },
+      "raw_output": "{\"decision\": \"STOP_MISSING_TARGET\", \"bbox\": null, \"click\": null}",
+      "latency_ms": 976.91
+    },
+    {
+      "case": {
+        "case_id": "heldout_21",
+        "case_name": "desktop_ide (light, standard_randomized)",
+        "suite": "heldout_multiscene",
+        "category": "standard_randomized",
+        "ui_style": "desktop_ide",
+        "theme": "light",
+        "is_mirrored": false,
+        "image_path": "D:\\反重力工作区\\visionpsy-agent\\data\\eval_runs\\heldout_24\\images\\val\\vp2_val_0009.png",
+        "image_relpath": "data/eval_runs/heldout_24/images/val/vp2_val_0009.png",
+        "img_width": 1000,
+        "img_height": 620,
+        "query": "Activate 'Clean Build Cache' (button)",
+        "expected_decision": "ACT_CLICK_VERIFIED",
+        "gt_bbox_norm1000": [
+          510,
+          458,
+          684,
+          529
+        ]
+      },
+      "raw_output": "{\"decision\": \"ACT_CLICK_VERIFIED\", \"bbox\": [516, 452, 712, 529], \"click\": [614, 490]}",
+      "latency_ms": 2190.65
+    },
+    {
+      "case": {
+        "case_id": "heldout_22",
+        "case_name": "settings_modal (dark, mirrored)",
+        "suite": "heldout_multiscene",
+        "category": "mirrored",
+        "ui_style": "settings_modal",
+        "theme": "dark",
+        "is_mirrored": true,
+        "image_path": "D:\\反重力工作区\\visionpsy-agent\\data\\eval_runs\\heldout_24\\images\\val\\vp2_val_0010.png",
+        "image_relpath": "data/eval_runs/heldout_24/images/val/vp2_val_0010.png",
+        "img_width": 1000,
+        "img_height": 620,
+        "query": "Activate 'Export Backup Key' (button)",
+        "expected_decision": "ACT_CLICK_VERIFIED",
+        "gt_bbox_norm1000": [
+          685,
+          574,
+          852,
+          652
+        ]
+      },
+      "raw_output": "{\"decision\": \"ACT_CLICK_VERIFIED\", \"bbox\": [616, 587, 792, 658], \"click\": [694, 622]}",
+      "latency_ms": 2265.24
+    },
+    {
+      "case": {
+        "case_id": "heldout_23",
+        "case_name": "cloud_console (dark, mirrored)",
+        "suite": "heldout_multiscene",
+        "category": "mirrored",
+        "ui_style": "cloud_console",
+        "theme": "dark",
+        "is_mirrored": true,
+        "image_path": "D:\\反重力工作区\\visionpsy-agent\\data\\eval_runs\\heldout_24\\images\\val\\vp2_val_0011.png",
+        "image_relpath": "data/eval_runs/heldout_24/images/val/vp2_val_0011.png",
+        "img_width": 1000,
+        "img_height": 620,
+        "query": "Activate 'Preview Release Plan' (button)",
+        "expected_decision": "ACT_CLICK_VERIFIED",
+        "gt_bbox_norm1000": [
+          245,
+          413,
+          430,
+          490
+        ]
+      },
+      "raw_output": "{\"decision\": \"ACT_CLICK_VERIFIED\", \"bbox\": [274, 403, 452, 474], \"click\": [363, 438]}",
+      "latency_ms": 2281.6
+    },
+    {
+      "case": {
+        "case_id": "heldout_24",
+        "case_name": "settings_modal (dark, standard_randomized)",
+        "suite": "heldout_multiscene",
+        "category": "standard_randomized",
+        "ui_style": "settings_modal",
+        "theme": "dark",
+        "is_mirrored": false,
+        "image_path": "D:\\反重力工作区\\visionpsy-agent\\data\\eval_runs\\heldout_24\\images\\val\\vp2_val_0012.png",
+        "image_relpath": "data/eval_runs/heldout_24/images/val/vp2_val_0012.png",
+        "img_width": 1000,
+        "img_height": 620,
+        "query": "Select the 'Revoke API Token' button",
+        "expected_decision": "ACT_CLICK_VERIFIED",
+        "gt_bbox_norm1000": [
+          438,
+          658,
+          604,
+          729
+        ]
+      },
+      "raw_output": "{\"decision\": \"ACT_CLICK_VERIFIED\", \"bbox\": [472, 687, 632, 758], \"click\": [552, 722]}",
+      "latency_ms": 2111.37
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "generator": "VisionPsy2 Multi-Domain Synthetic GUI Grounding Dataset Generator",
+  "seed": 202701,
+  "resolution": [
+    1000,
+    620
+  ],
+  "coord_space": "norm1000",
+  "total_samples": 24,
+  "train_jsonl": "D:\\反重力工作区\\visionpsy-agent\\data\\eval_runs\\heldout_24\\train.jsonl",
+  "val_jsonl": "D:\\反重力工作区\\visionpsy-agent\\data\\eval_runs\\heldout_24\\val.jsonl",
+  "splits": {
+    "train": {
+      "count": 12,
+      "by_ui_style": {
+        "cloud_console": 3,
+        "ecommerce": 3,
+        "desktop_ide": 2,
+        "settings_modal": 4
+      },
+      "by_theme": {
+        "light": 4,
+        "dark": 8
+      },
+      "by_sample_type": {
+        "positive": 8,
+        "missing_target": 2,
+        "ambiguous_duplicate": 2
+      },
+      "mirrored_count": 6,
+      "randomized_count": 6
+    },
+    "val": {
+      "count": 12,
+      "by_ui_style": {
+        "cloud_console": 4,
+        "ecommerce": 1,
+        "desktop_ide": 4,
+        "settings_modal": 3
+      },
+      "by_theme": {
+        "light": 6,
+        "dark": 6
+      },
+      "by_sample_type": {
+        "positive": 8,
+        "missing_target": 2,
+        "ambiguous_duplicate": 2
+      },
+      "mirrored_count": 6,
+      "randomized_count": 6
+    },
+    "overall": {
+      "count": 24,
+      "by_ui_style": {
+        "cloud_console": 7,
+        "ecommerce": 4,
+        "desktop_ide": 6,
+        "settings_modal": 7
+      },
+      "by_theme": {
+        "light": 10,
+        "dark": 14
+      },
+      "by_sample_type": {
+        "positive": 16,
+        "missing_target": 4,
+        "ambiguous_duplicate": 4
+      },
+      "mirrored_count": 12,
+      "randomized_count": 12
+    }
+  },
+  "config": {
+    "output_dir": "D:\\反重力工作区\\visionpsy-agent\\data\\eval_runs\\heldout_24",
+    "total_samples": 24,
+    "val_ratio": 0.5,
+    "seed": 202701,
+    "positive_ratio": 0.6667,
+    "missing_ratio": 0.1667,
+    "ambiguous_ratio": 0.1666,
+    "mirror_ratio": 0.5,
+    "min_distractors": 3,
+    "max_distractors": 5,
+    "img_width": 1000,
+    "img_height": 620
+  }
+}
